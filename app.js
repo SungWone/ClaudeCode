@@ -1,6 +1,7 @@
 {
   const $ = id => document.getElementById(id), KEY = 'sayeongri-1', CH = ['시작', '하나님의 사랑', '멀어진 우리', '놓인 다리', '여는 문', '기도'];
   const JUMP = [['l1', '첫 번째 빛'], ['l2', '두 번째 빛'], ['l3w', '세 번째 빛'], ['l4', '네 번째 빛'], ['pray0', '영접 기도'], ['title', '처음 화면']];
+  const WEB = !window.SandNative && !window.claude; // 앱 내려받기는 웹에서만 보인다. 첫 화면의 APK 링크는 아이폰·아이패드에서 숨긴다
   const main = document.querySelector('main'), panel = $('panel'), hint = $('hint');
   const fresh = () => ({ name: '', heart: '', tried: [], line: 0 });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
@@ -75,9 +76,8 @@
     i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) start(); };
     button(pick, '이야기 시작하기', 'main', start);
     if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, '지난번에 이어서 하기', '', () => { S = { ...fresh(), ...b }; Sound.set(pref.sound); go(a); }); }
-    // 안드로이드 앱 내려받기: 웹에서만 보인다. 앱 안, claude.ai, APK를 쓸 수 없는 아이폰·아이패드에서는 숨긴다
     const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (!window.SandNative && !window.claude && !apple) { const d = el('a', 'get', '안드로이드 앱 내려받기 (17MB)'); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
+    if (WEB && !apple) { const d = el('a', 'get', '안드로이드 앱 내려받기 (17MB)'); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
   }
   function prayer(say, pick, tell) {
     const k = S.line, amen = k >= PRAYER.length, line = amen ? '예수님의 이름으로 기도합니다. 아멘.' : PRAYER[k];
@@ -139,6 +139,7 @@
   }
 
   /* ---- 메뉴 ---- */
+  $('apps').hidden = !WEB;
   function menu(open) { $('menu').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open); }
   $('menuBtn').onclick = () => menu($('menu').hidden);
   document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#menuBtn')) menu(false); });

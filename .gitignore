@@ -9,3 +9,4 @@ mobile/ios/web/
 .DS_Store
 xcuserdata/
 download/*.apk
+download/*.ipa
