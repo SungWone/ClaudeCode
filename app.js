@@ -5,7 +5,7 @@
   const fresh = () => ({ name: '', heart: '', tried: [], line: 0 });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true, who: saved.who === 'f' ? 'f' : 'm' };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -64,7 +64,7 @@
   function button(to, t, cls, fn) { const b = el('button', cls, t); b.type = 'button'; b.onclick = fn; to.append(b); return b; }
 
   function title(say, pick) {
-    say.append(el('h1', '', '모래로 만나는 사영리'), el('p', '', '당신의 선택을 따라 모래 그림이 그려지는 네 가지 이야기입니다. 정답은 없습니다. 지금 마음 그대로 고르면 됩니다.'));
+    say.append(el('h1', '', '4영리에 대해서 들어보셨습니까?'), el('p', '', '당신의 선택을 따라 모래 그림이 그려지는 네 가지 이야기입니다. 정답은 없습니다. 지금 마음 그대로 고르면 됩니다.'));
     const f = el('label', 'field', '부를 이름 (안 적어도 됩니다)'), i = el('input'); i.id = 'name'; i.maxLength = 12; i.autocomplete = 'off'; i.value = S.name || saved.S?.name || ''; f.append(i); pick.append(f);
     const start = () => { S = { ...fresh(), name: i.value.trim().replace(/님$/, '') }; Sound.set(pref.sound); go('cover'); };
     i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) start(); };
@@ -140,6 +140,8 @@
   const setVoice = v => { pref.voice = v; Narrator.set(v); $('voice').checked = v; $('voiceBtn').textContent = v ? '낭독 켬' : '낭독 끔'; $('voiceBtn').setAttribute('aria-pressed', v); };
   const flip = v => { setVoice(v); if (v) Narrator.again(); keep(); };
   $('voiceBtn').onclick = () => flip(!pref.voice); $('voice').onchange = e => flip(e.target.checked);
+  Narrator.who(pref.who);
+  document.getElementsByName('who').forEach(r => { r.checked = r.value === pref.who; r.onchange = () => { pref.who = r.value; Narrator.who(r.value); flip(true); }; });
   $('again').onclick = () => { menu(false); Narrator.again(); }; setVoice(pref.voice);
   document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); Narrator.pause(document.hidden); });
 
