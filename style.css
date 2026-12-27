@@ -39,11 +39,15 @@ cite{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top
 .note,.fine{font-size:14px;line-height:1.6;color:var(--soft)}
 .say ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
 .pick{display:grid;gap:10px;align-content:start}
-.pick button{min-height:50px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);text-align:left;line-height:1.4;transition:border-color .2s,transform .1s}
-.pick button:hover{border-color:var(--lit)}
-.pick button:active{transform:scale(.985)}
+.pick button{min-height:50px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);text-align:left;line-height:1.4;transition:border-color .2s,transform .1s,opacity .4s}
+.pick button:disabled{opacity:.38;cursor:default}
+.pick button:enabled:hover{border-color:var(--lit)}
+.pick button:enabled:active{transform:scale(.985)}
 .pick button.main{background:var(--lit);color:var(--dark);border-color:var(--lit);font-weight:700;text-align:center}
 .pick button.quiet{background:none;border-color:transparent;text-align:center;color:var(--soft)}
+body:not(.telling) .waiting{visibility:hidden}
+body.telling #hint{visibility:hidden}
+body.telling #stage:has(#hint:not([hidden])) #sand{pointer-events:none}
 #holdBtn{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:60px}
 #holdBtn i{position:absolute;inset:0;background:var(--dark);opacity:.24;transform-origin:left;transform:scaleX(0)}
 .field{display:grid;gap:6px}

@@ -57,7 +57,12 @@
       if (n.wipe) button(pick, '한 번에 걷어내기', '', () => Sand.reveal());
       if (n.hold) holder(pick, n);
     }
-    box.append(say, pick); panel.replaceChildren(box); panel.scrollTop = 0; more(); Narrator.read(read, { once: n.hub });
+    box.append(say, pick); panel.replaceChildren(box); panel.scrollTop = 0; lock(Narrator.read(read, { once: n.hub })); more();
+  }
+  /* 낭독하는 동안에는 선택 버튼과 모래 걷기를 잠그고, 다 읽으면 연다 */
+  function lock(v) {
+    document.body.classList.toggle('telling', v); panel.querySelectorAll('.pick button').forEach(b => { b.disabled = v; });
+    const w = panel.querySelector('.waiting'); if (v && !w) panel.querySelector('.pick').append(el('p', 'note waiting', '낭독이 끝나면 고를 수 있습니다. 바로 고르려면 위의 ‘낭독 켬’을 눌러 꺼 주세요.'));
   }
   function more() { panel.classList.toggle('more', panel.scrollHeight - panel.clientHeight - panel.scrollTop > 6); }
   panel.onscroll = more; addEventListener('resize', more);
@@ -140,7 +145,7 @@
   const setVoice = v => { pref.voice = v; Narrator.set(v); $('voice').checked = v; $('voiceBtn').textContent = v ? '낭독 켬' : '낭독 끔'; $('voiceBtn').setAttribute('aria-pressed', v); };
   const flip = v => { setVoice(v); if (v) Narrator.again(); keep(); };
   $('voiceBtn').onclick = () => flip(!pref.voice); $('voice').onchange = e => flip(e.target.checked);
-  Narrator.who(pref.who);
+  Narrator.who(pref.who); Narrator.onDone(() => lock(false));
   document.getElementsByName('who').forEach(r => { r.checked = r.value === pref.who; r.onchange = () => { pref.who = r.value; Narrator.who(r.value); flip(true); }; });
   $('again').onclick = () => { menu(false); Narrator.again(); }; setVoice(pref.voice);
   document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); Narrator.pause(document.hidden); });
