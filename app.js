@@ -5,7 +5,7 @@
   const fresh = () => ({ name: '', heart: '', tried: [], line: 0 });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -36,28 +36,28 @@
 
   /* ---- 글과 선택 ---- */
   function render(n) {
-    const s = state(), box = el('div', 'in'), say = el('div', 'say'), pick = el('div', 'pick');
+    const s = state(), v0 = { ...s, me: '당신' }, read = [], tell = (t, e) => { read.push({ t, el: e }); return e; }, box = el('div', 'in'), say = el('div', 'say'), pick = el('div', 'pick');
     main.className = n.kind === 'title' ? 'title' : ''; menu(false);
     $('sand').setAttribute('aria-label', '모래 그림: ' + (val(n.alt, s) || '빛을 향한 길 앞에 선 나그네'));
     $('back').disabled = !trail.length; hint.hidden = !n.wipe; hint.textContent = n.wipe ? '여기를 문질러 보세요' : '';
     $('lights').replaceChildren(...[1, 2, 3, 4].map(i => { const li = el('li', (n.ch >= i ? 'on' : '') + (n.ch === i ? ' now' : '')); li.append(el('span', '', `${i}. ${CH[i]}${n.ch === i ? ' (지금)' : n.ch > i ? ' (지나옴)' : ''}`)); return li; }));
 
     if (n.kind === 'title') title(say, pick);
-    else if (n.kind === 'pray') prayer(say, pick);
-    else if (n.kind === 'card') card(say, pick);
+    else if (n.kind === 'pray') prayer(say, pick, tell);
+    else if (n.kind === 'card') card(say, pick, tell);
     else {
-      if (n.law) say.append(el('h2', '', n.law));
-      val(n.text, s).forEach(t => say.append(el('p', '', t)));
-      if (n.list) { const u = el('ul'); n.list.forEach(t => u.append(el('li', '', t))); say.append(u); }
-      const v = VERSES[val(n.verse, s)]; if (v) { const q = el('blockquote', '', v[0]); q.append(el('cite', '', v[1])); say.append(q); }
+      if (n.law) say.append(tell(n.law, el('h2', '', n.law)));
+      const spoken = val(n.text, v0); val(n.text, s).forEach((t, i) => say.append(tell(spoken[i], el('p', '', t))));
+      if (n.list) { const u = el('ul'); n.list.forEach(t => u.append(tell(t, el('li', '', t)))); say.append(u); }
+      const v = VERSES[val(n.verse, s)]; if (v) { const q = el('blockquote', '', v[0]); q.append(el('cite', '', v[1])); say.append(tell(v[0], q)); }
       const note = val(n.note, s); if (note) say.append(el('p', 'note', note));
-      if (n.ask) pick.append(el('p', 'ask', n.ask));
+      if (n.ask) pick.append(tell(n.ask, el('p', 'ask', n.ask)));
       const cs = val(n.choices, s) || [];
       cs.forEach(c => button(pick, c.t, c.main || cs.length === 1 ? 'main' : '', () => go(c.go, c)));
       if (n.wipe) button(pick, '한 번에 걷어내기', '', () => Sand.reveal());
       if (n.hold) holder(pick, n);
     }
-    box.append(say, pick); panel.replaceChildren(box); panel.scrollTop = 0; more();
+    box.append(say, pick); panel.replaceChildren(box); panel.scrollTop = 0; more(); Narrator.read(read, { once: n.hub });
   }
   function more() { panel.classList.toggle('more', panel.scrollHeight - panel.clientHeight - panel.scrollTop > 6); }
   panel.onscroll = more; addEventListener('resize', more);
@@ -71,9 +71,9 @@
     button(pick, '이야기 시작하기', 'main', start);
     if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, '지난번에 이어서 하기', '', () => { S = { ...fresh(), ...b }; Sound.set(pref.sound); go(a); }); }
   }
-  function prayer(say, pick) {
-    const k = S.line, amen = k >= PRAYER.length;
-    say.append(el('p', 'prayer', amen ? '예수님의 이름으로 기도합니다. 아멘.' : PRAYER[k]));
+  function prayer(say, pick, tell) {
+    const k = S.line, amen = k >= PRAYER.length, line = amen ? '예수님의 이름으로 기도합니다. 아멘.' : PRAYER[k];
+    say.append(tell(line, el('p', 'prayer', line)));
     say.append(el('p', 'note', amen ? '잠시 조용히 머물러도 좋습니다.' : `소리 내어 따라 해 보세요. ${PRAYER.length + 1}줄 중 ${k + 1}번째 줄`));
     button(pick, amen ? '아멘' : '따라 기도했어요', 'main', () => {
       if (amen) return go('after', { set: { how: 'pray' } });
@@ -96,10 +96,11 @@
 
   /* ---- 기념 카드 ---- */
   const today = () => { const d = new Date(); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
-  function card(say, pick) {
+  function card(say, pick, tell) {
+    const keepsake = '이 날짜를 성경책 앞장이나 일기에 적어 두세요. 흔들리는 날에 돌아볼 표시가 됩니다.';
     const s = state(), d = S.date || (S.date = today());
     const head = !S.how ? `${s.me}과 함께 걸은 날` : S.renew ? `${s.me}이 삶의 중심을 다시 내어 드린 날` : `${s.me}이 예수님을 맞아들인 날`;
-    say.append(el('h2', '', head), el('p', '', d), el('p', '', '이 날짜를 성경책 앞장이나 일기에 적어 두세요. 흔들리는 날에 돌아볼 표시가 됩니다.'));
+    say.append(el('h2', '', head), el('p', '', d), tell(keepsake, el('p', '', keepsake)));
     const msg = el('p', 'note'); msg.setAttribute('role', 'status');
     button(pick, '기념 카드 저장하기', 'main', async () => {
       Sand.finish(); await new Promise(r => setTimeout(r, 80)); const blob = await makeCard(head, d);
@@ -136,7 +137,11 @@
   const setLook = l => { pref.look = l; document.body.dataset.look = l; Sand.setLook(l); };
   document.getElementsByName('look').forEach(r => { r.checked = r.value === pref.look; r.onchange = () => { setLook(r.value); keep(); }; });
   $('sound').checked = pref.sound; $('sound').onchange = e => { pref.sound = e.target.checked; Sound.set(pref.sound); keep(); };
-  document.addEventListener('visibilitychange', () => Sound.pause(document.hidden));
+  const setVoice = v => { pref.voice = v; Narrator.set(v); $('voice').checked = v; $('voiceBtn').textContent = v ? '낭독 켬' : '낭독 끔'; $('voiceBtn').setAttribute('aria-pressed', v); };
+  const flip = v => { setVoice(v); if (v) Narrator.again(); keep(); };
+  $('voiceBtn').onclick = () => flip(!pref.voice); $('voice').onchange = e => flip(e.target.checked);
+  $('again').onclick = () => { menu(false); Narrator.again(); }; setVoice(pref.voice);
+  document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); Narrator.pause(document.hidden); });
 
   Sand.init($('sand')); setLook(pref.look); Sand.onBusy = b => Sound.sand(b); Sand.onTouch = b => Sound.sand(b);
   go('title');
