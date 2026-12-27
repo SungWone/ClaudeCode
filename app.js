@@ -5,7 +5,7 @@
   const fresh = () => ({ name: '', heart: '', tried: [], line: 0 });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true, who: saved.who === 'f' ? 'f' : 'm' };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true, who: saved.who === 'f' ? 'f' : 'm', told: !!saved.told };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -62,7 +62,7 @@
   /* 낭독하는 동안에는 선택 버튼과 모래 걷기를 잠그고, 다 읽으면 연다 */
   function lock(v) {
     document.body.classList.toggle('telling', v); panel.querySelectorAll('.pick button').forEach(b => { b.disabled = v; });
-    const w = panel.querySelector('.waiting'); if (v && !w) panel.querySelector('.pick').append(el('p', 'note waiting', '낭독이 끝나면 고를 수 있습니다. 바로 고르려면 위의 ‘낭독 켬’을 눌러 꺼 주세요.'));
+    if (v && !pref.told) { pref.told = true; panel.querySelector('.pick').append(el('p', 'note waiting', '낭독이 끝나면 고를 수 있습니다. 바로 고르려면 위의 ‘낭독 켬’을 눌러 꺼 주세요.')); } // 안내는 이 기기에서 맨 처음 한 번만
   }
   function more() { panel.classList.toggle('more', panel.scrollHeight - panel.clientHeight - panel.scrollTop > 6); }
   panel.onscroll = more; addEventListener('resize', more);
