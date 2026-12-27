@@ -75,6 +75,9 @@
     i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) start(); };
     button(pick, '이야기 시작하기', 'main', start);
     if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, '지난번에 이어서 하기', '', () => { S = { ...fresh(), ...b }; Sound.set(pref.sound); go(a); }); }
+    // 안드로이드 앱 내려받기: 웹에서만 보인다. 앱 안, claude.ai, APK를 쓸 수 없는 아이폰·아이패드에서는 숨긴다
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!window.SandNative && !window.claude && !apple) { const d = el('a', 'get', '안드로이드 앱 내려받기 (17MB)'); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
   }
   function prayer(say, pick, tell) {
     const k = S.line, amen = k >= PRAYER.length, line = amen ? '예수님의 이름으로 기도합니다. 아멘.' : PRAYER[k];
@@ -112,7 +115,10 @@
       if (!blob) return void (msg.textContent = '카드를 만들지 못했습니다. 화면을 캡처해 주세요.');
       const name = 'sayeongri-card.png';
       try {
-        if (window.claude?.use) { const dl = await claude.use('downloads'); if (!dl) throw 0; await dl.save({ filename: name, data: blob }); }
+        if (window.SandNative) await new Promise((ok, no) => { // 휴대폰 앱: 사진첩에 저장
+          window.sandSaved = v => v ? ok() : no(); const r = new FileReader(); r.onload = () => SandNative.save(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob);
+        });
+        else if (window.claude?.use) { const dl = await claude.use('downloads'); if (!dl) throw 0; await dl.save({ filename: name, data: blob }); }
         else { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
         msg.textContent = '카드를 저장했습니다.';
       } catch { msg.textContent = '저장되지 않았습니다. 화면을 캡처해 간직해 주세요.'; }
@@ -139,7 +145,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   $('back').onclick = () => { const p = trail.pop(); if (!p) return; S = JSON.parse(p[1]); go(p[0], { back: 1 }); };
   JUMP.forEach(([id, t]) => button($('jump'), t, '', () => go(id)));
-  const setLook = l => { pref.look = l; document.body.dataset.look = l; Sand.setLook(l); };
+  const setLook = l => { pref.look = l; document.body.dataset.look = l; Sand.setLook(l); window.SandNative?.tint(getComputedStyle(document.body).getPropertyValue('--bg').trim()); };
   document.getElementsByName('look').forEach(r => { r.checked = r.value === pref.look; r.onchange = () => { setLook(r.value); keep(); }; });
   $('sound').checked = pref.sound; $('sound').onchange = e => { pref.sound = e.target.checked; Sound.set(pref.sound); keep(); };
   const setVoice = v => { pref.voice = v; Narrator.set(v); $('voice').checked = v; $('voiceBtn').textContent = v ? '낭독 켬' : '낭독 끔'; $('voiceBtn').setAttribute('aria-pressed', v); };

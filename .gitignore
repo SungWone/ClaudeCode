@@ -1,2 +1,11 @@
 .vercel
 .env*
+
+mobile/android/secrets/
+mobile/**/dist/
+mobile/**/.build/
+mobile/web/
+mobile/ios/web/
+.DS_Store
+xcuserdata/
+download/*.apk

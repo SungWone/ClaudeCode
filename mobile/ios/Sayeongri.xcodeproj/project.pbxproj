@@ -1,0 +1,27 @@
+// !$*UTF8*$!
+{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+FA1B4CB1223373CAD6576DA7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+85D958DABF91B44FFB6FACCC = {isa = PBXBuildFile; fileRef = FA1B4CB1223373CAD6576DA7; };
+2B005E4594A95286215462CA = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Web.swift; sourceTree = "<group>"; };
+04A8224F2ECF8E0735A222E1 = {isa = PBXBuildFile; fileRef = 2B005E4594A95286215462CA; };
+ADDC7B11B4420569C0985B13 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+92BD27EEFD8E8B17905318D6 = {isa = PBXBuildFile; fileRef = ADDC7B11B4420569C0985B13; };
+C9268EA44E5BE1C7D1963C37 = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = SOURCE_ROOT; };
+1388BDEC551160980411AEB2 = {isa = PBXBuildFile; fileRef = C9268EA44E5BE1C7D1963C37; };
+3DFB6693FEA2F6F4BD6311B5 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+D2A57DC1D883FD21FB995169 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sayeongri.app; sourceTree = BUILT_PRODUCTS_DIR; };
+B2F5FF47436671B6E533D8DC = {isa = PBXGroup; path = Sayeongri; sourceTree = "<group>"; children = (FA1B4CB1223373CAD6576DA7, 2B005E4594A95286215462CA, ADDC7B11B4420569C0985B13, 3DFB6693FEA2F6F4BD6311B5); };
+5343B21AD303BF1799629894 = {isa = PBXGroup; name = Products; sourceTree = "<group>"; children = (D2A57DC1D883FD21FB995169); };
+FAD58DE7366495DB4650CFEF = {isa = PBXGroup; sourceTree = "<group>"; children = (B2F5FF47436671B6E533D8DC, C9268EA44E5BE1C7D1963C37, 5343B21AD303BF1799629894); };
+25D902C24283AB8CFBAC54DF = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0; files = (85D958DABF91B44FFB6FACCC, 04A8224F2ECF8E0735A222E1); };
+9B207167E5381C47682C6B4F = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0; files = (92BD27EEFD8E8B17905318D6, 1388BDEC551160980411AEB2); };
+8F51EF3B9040A527832BEBBA = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0; files = (); };
+2A343E603A2D64755C73B150 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Sayeongri/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 15.0; MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = app.sayeongri.ios; PRODUCT_NAME = Sayeongri; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ONLY_ACTIVE_ARCH = YES;}; };
+F76F2F5070883F96D43CA7E8 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES;}; };
+3C5975784EB8C8C214FAC427 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Sayeongri/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 15.0; MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = app.sayeongri.ios; PRODUCT_NAME = Sayeongri; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;}; };
+4E275D5B35DE93CBAFEFB34F = {isa = XCBuildConfiguration; name = Release; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES;}; };
+D91AF6958918AF87D6A057C1 = {isa = XCConfigurationList; buildConfigurations = (2A343E603A2D64755C73B150, 3C5975784EB8C8C214FAC427); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+351325A660B25474456AF5C9 = {isa = XCConfigurationList; buildConfigurations = (F76F2F5070883F96D43CA7E8, 4E275D5B35DE93CBAFEFB34F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+42AEFBAE01D2DFD981F7DA7D = {isa = PBXNativeTarget; name = Sayeongri; productName = Sayeongri; productReference = D2A57DC1D883FD21FB995169; productType = "com.apple.product-type.application"; buildConfigurationList = D91AF6958918AF87D6A057C1; buildPhases = (25D902C24283AB8CFBAC54DF, 8F51EF3B9040A527832BEBBA, 9B207167E5381C47682C6B4F); buildRules = (); dependencies = (); };
+4DC844ABCCFC0D132D087C1C = {isa = PBXProject; attributes = {LastUpgradeCheck = 2640; }; buildConfigurationList = 351325A660B25474456AF5C9; compatibilityVersion = "Xcode 14.0"; developmentRegion = ko; hasScannedForEncodings = 0; knownRegions = (ko, en, Base); mainGroup = FAD58DE7366495DB4650CFEF; productRefGroup = 5343B21AD303BF1799629894; projectDirPath = ""; projectRoot = ""; targets = (42AEFBAE01D2DFD981F7DA7D); };
+}; rootObject = 4DC844ABCCFC0D132D087C1C; }

@@ -45,6 +45,7 @@ cite{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top
 .pick button:enabled:active{transform:scale(.985)}
 .pick button.main{background:var(--lit);color:var(--dark);border-color:var(--lit);font-weight:700;text-align:center}
 .pick button.quiet{background:none;border-color:transparent;text-align:center;color:var(--soft)}
+.get{justify-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--soft);font-size:15px;text-underline-offset:4px}
 body:not(.telling) .waiting{visibility:hidden}
 body.telling #hint{visibility:hidden}
 body.telling #stage:has(#hint:not([hidden])) #sand{pointer-events:none}
