@@ -7,7 +7,7 @@
   const TUNES = ['bell', 'piano', 'strings', 'guitar', 'gayageum', 'harp', 'off'];
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, music: TUNES.includes(saved.music) ? saved.music : saved.sound === false ? 'off' : 'bell', voice: saved.v ? saved.voice ?? true : true, v: 1, /* v: 예전에 꺼 둔 낭독도 한 번은 다시 켠다 */ who: (saved.kind || saved.who) === 'f' ? 'f' : 'm', told: !!saved.told, lang: LANGS[saved.lang] ? saved.lang : '', fonts: Object.assign(Lang.own, saved.fonts), hand: saved.hand ?? true, rate: [1, 1.2, 1.5, 2].includes(saved.rate) ? saved.rate : 1 };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, music: TUNES.includes(saved.music) ? saved.music : saved.sound === false ? 'off' : 'bell', voice: saved.v ? saved.voice ?? true : true, v: 1, /* v: 예전에 꺼 둔 낭독도 한 번은 다시 켠다 */ who: (saved.kind || saved.who) === 'f' ? 'f' : 'm', style: saved.style === 'classic' ? 'classic' : 'photo', told: !!saved.told, lang: LANGS[saved.lang] ? saved.lang : '', fonts: Object.assign(Lang.own, saved.fonts), hand: saved.hand ?? true, rate: [1, 1.2, 1.5, 2].includes(saved.rate) ? saved.rate : 1 };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -159,8 +159,13 @@
   const flip = v => { setVoice(v); if (v) Narrator.again(); keep(); };
   $('voiceBtn').onclick = () => flip(!pref.voice); $('voice').onchange = e => flip(e.target.checked);
   Narrator.who(pref.who); Narrator.onDone(() => lock(false));
-  document.getElementsByName('who').forEach(r => { r.checked = r.value === pref.who; r.onchange = () => { pref.who = r.value; Narrator.who(r.value); Hand.setKind(r.value); flip(pref.voice); }; }); // 손과 목소리는 늘 짝이다
-  Hand.setKind(pref.who);
+  // 손과 목소리는 늘 짝이다. 손 모양(실사·기존)은 따로 고르고, 다른 쪽 손을 고르면 목소리도 따라 바뀐다
+  function person(w, style) {
+    const same = w === pref.who; pref.who = w; pref.style = style; document.getElementsByName('who').forEach(r => { r.checked = r.value === w; }); document.getElementsByName('hands').forEach(r => { r.checked = r.value === w + ' ' + style; });
+    Hand.setKind(w, style); Narrator.who(w); return same;
+  }
+  document.getElementsByName('who').forEach(r => { r.onchange = () => { person(r.value, pref.style); flip(pref.voice); }; });
+  document.getElementsByName('hands').forEach(r => { r.onchange = () => { if (person(...r.value.split(' '))) keep(); else flip(pref.voice); }; }); person(pref.who, pref.style);
   Narrator.speed(pref.rate); document.getElementsByName('rate').forEach(r => { r.checked = +r.value === pref.rate; r.onchange = () => { pref.rate = +r.value; Narrator.speed(pref.rate); keep(); }; });
   $('again').onclick = () => { menu(false); Narrator.again(); }; setVoice(pref.voice);
   /* ---- 언어 ---- */

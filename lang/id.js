@@ -326,7 +326,12 @@ WORDS["id"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "Di Android, buka berkas yang telah diunduh untuk memasangnya. Berkas iPhone ditujukan bagi pengembang dan harus ditandatangani dengan akun Apple sebelum dapat dipasang. Untuk langsung memakainya di iPhone, ketuk tombol Bagikan di Safari lalu pilih “Tambah ke Layar Utama”.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Teks Alkitab: Alkitab Gratis untuk Semua, © Jonathan Gallagher, CC BY-SA 4.0, dikutip sebagian dengan sedikit perbaikan bahasa. Mazmur 139:3 dan Yeremia 29:13 diterjemahkan khusus untuk aplikasi ini. Cerita dan doa ditulis baru mengikuti alur Empat Hukum Rohani dan bukan teks buklet resminya. Terjemahan, narasi, dan musik latar dibuat dengan AI, dan narasi menyebut “Anda”, bukan nama Anda. Nama yang Anda masukkan dan kemajuan Anda hanya disimpan di perangkat ini."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Teks Alkitab: Alkitab Gratis untuk Semua, © Jonathan Gallagher, CC BY-SA 4.0, dikutip sebagian dengan sedikit perbaikan bahasa. Mazmur 139:3 dan Yeremia 29:13 diterjemahkan khusus untuk aplikasi ini. Cerita dan doa ditulis baru mengikuti alur Empat Hukum Rohani dan bukan teks buklet resminya. Terjemahan, narasi, dan musik latar dibuat dengan AI, dan narasi menyebut “Anda”, bukan nama Anda. Nama yang Anda masukkan dan kemajuan Anda hanya disimpan di perangkat ini.",
+  "손 모양": "Gaya tangan",
+  "실사 남자손": "Nyata, pria",
+  "실사 여자손": "Nyata, wanita",
+  "기존 남자손": "Klasik, pria",
+  "기존 여자손": "Klasik, wanita"
  },
  "verses": {
   "jn3_16": [

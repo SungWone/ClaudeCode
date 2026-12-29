@@ -326,7 +326,12 @@ WORDS["iba"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "Ba Android, buka fail ti udah diambi kena masang iya. Fail iPhone nya ke orang ti ngaga aplikasi, lalu enda tau enda disain ngena akaun Apple dulu baru ulih dipasang. Enti deka terus ngena iya ba iPhone, tekan butang Share dalam Safari lalu pilih “Tambah ke Skrin Utama”.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Ayat Bup Kudus disalin baru ke aplikasi tu lalu ukai diambi ari salin Bup Kudus ti dikena gereja, nya alai peda mega Bup Kudus nuan empu. Cherita enggau sampi ditulis baru nitihka atur Empat Iti Adat Roh, ukai leka jaku bup mit ti asal. Salin jaku, pemacha enggau muzik digaga ngena AI, lalu pemacha nyebut “nuan”, ukai nama nuan. Pemacha nya ngena nyawa ti dipelajarka jaku Melayu, nya alai sekeda leka jaku engka enda ngena. Nama ti ditulis nuan enggau pejalai cherita nuan semina disimpan ba perengka tu."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Ayat Bup Kudus disalin baru ke aplikasi tu lalu ukai diambi ari salin Bup Kudus ti dikena gereja, nya alai peda mega Bup Kudus nuan empu. Cherita enggau sampi ditulis baru nitihka atur Empat Iti Adat Roh, ukai leka jaku bup mit ti asal. Salin jaku, pemacha enggau muzik digaga ngena AI, lalu pemacha nyebut “nuan”, ukai nama nuan. Pemacha nya ngena nyawa ti dipelajarka jaku Melayu, nya alai sekeda leka jaku engka enda ngena. Nama ti ditulis nuan enggau pejalai cherita nuan semina disimpan ba perengka tu.",
+  "손 모양": "Gaya jari",
+  "실사 남자손": "Bendar, lelaki",
+  "실사 여자손": "Bendar, indu",
+  "기존 남자손": "Lama, lelaki",
+  "기존 여자손": "Lama, indu"
  },
  "verses": {
   "jn3_16": [

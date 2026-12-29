@@ -38,7 +38,7 @@ const Sand = (() => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     const q = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(430000 / (w * h)));
     const nw = Math.round(w * q), nh = Math.round(h * q); if (nw === W && nh === H) return;
-    W = nw; H = nh; cv.width = W; cv.height = H; scr.width = W; scr.height = H;
+    const old = D, ow = W, oh = H, midway = !!(cur || queue.length); W = nw; H = nh; cv.width = W; cv.height = H; scr.width = W; scr.height = H;
     U = Math.min(W / 620, H / 540);
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
     D = new Float32Array(W * H).fill(.8); N = new Float32Array(W * H).map(Math.random);
@@ -49,7 +49,8 @@ const Sand = (() => {
       const dx = x / W * 2 - 1, dy = y / H * 2 - 1; V[i] = Math.min(.3, Math.pow(dx * dx * .55 + dy * dy * .5, 2) * .3);
     }
     xa = new Int32Array(W); xb = new Int32Array(W); flakes = Array.from({ length: 90 }, () => [Math.random(), Math.random(), .35 + Math.random() * .65, Math.random() * 6.3]);
-    if (scene) { const s = scene; show(s.ops, { hidden: s.hidden, instant: true, held: s.held, cb: s.cb }); }
+    if (midway && old) for (let y = 0, i = 0; y < H; y++) { const r = Math.min(oh - 1, y * oh / H | 0) * ow; for (let x = 0; x < W; x++, i++) D[i] = old[r + Math.min(ow - 1, x * ow / W | 0)]; } // 그리던 중에 칸 크기가 바뀌면(휴대폰에서 첫 화면을 드나들 때) 앞 그림을 옮겨 놓고 처음부터 손으로 그린다
+    if (scene) { const s = scene; show(s.ops, { hidden: s.hidden, instant: !midway, held: s.held, cb: s.cb }); }
     dirty = true; kick();
   }
   const extent = () => ({ X: W / 2 / U, Y: H / 2 / U });
@@ -199,7 +200,7 @@ const Sand = (() => {
     } else p = [-X * Math.cos(q * 5 * Math.PI), -Y + 2 * Y * q];
     return [fit(side, p)];
   }
-  const grip = op => op.type === 'sweep' || op.type === 'glow' || (op.type === 'fill' && op.v < .5 && op.box[2] - op.box[0] > 90) ? 'flat' : op.v > .5 ? 'pour' : 'draw';
+  const grip = op => op.type === 'sweep' && op.v > .6 ? 'fist' : op.type === 'sweep' || op.type === 'glow' || (op.type === 'fill' && op.v < .5 && op.box[2] - op.box[0] > 90) ? 'flat' : op.v > .5 ? 'pour' : 'draw';
   function guideHand(op, t) { // 그리는 손을 이끌고, 가장 멀리 있는 손의 거리를 돌려준다
     tips = []; if (!Hand.ok) return 0;
     const { X, Y } = extent(), c = cv.clientWidth / W, at = (x, y) => [(x * U + W / 2) * c, (y * U + H / 2) * c], m = grip(op), now = spots(op, t); let far = 0;

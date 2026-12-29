@@ -326,7 +326,12 @@ WORDS["fr"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "Sur Android, ouvrez le fichier téléchargé pour l’installer. Le fichier pour iPhone est destiné aux développeurs et doit être signé avec un compte Apple avant l’installation. Pour utiliser l’appli tout de suite sur un iPhone, touchez le bouton Partager dans Safari et choisissez « Sur l’écran d’accueil ».",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Texte biblique : Louis Segond 1910, sauf Jean 1:12, Ostervald (domaine public). Le récit et les prières ont été écrits spécialement en suivant le fil des quatre lois spirituelles et ne sont pas le texte de la brochure officielle. La traduction, la narration et la musique de fond ont été réalisées avec l’IA, et la narration dit « vous » à la place de votre prénom. Le prénom que vous saisissez et votre progression sont enregistrés uniquement sur cet appareil."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Texte biblique : Louis Segond 1910, sauf Jean 1:12, Ostervald (domaine public). Le récit et les prières ont été écrits spécialement en suivant le fil des quatre lois spirituelles et ne sont pas le texte de la brochure officielle. La traduction, la narration et la musique de fond ont été réalisées avec l’IA, et la narration dit « vous » à la place de votre prénom. Le prénom que vous saisissez et votre progression sont enregistrés uniquement sur cet appareil.",
+  "손 모양": "Style de main",
+  "실사 남자손": "Réaliste, homme",
+  "실사 여자손": "Réaliste, femme",
+  "기존 남자손": "Classique, homme",
+  "기존 여자손": "Classique, femme"
  },
  "verses": {
   "jn3_16": [

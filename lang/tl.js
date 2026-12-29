@@ -326,7 +326,12 @@ WORDS["tl"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "Sa Android, buksan ang na-download na file para i-install ito. Ang file para sa iPhone ay para sa mga developer at kailangang malagdaan gamit ang Apple account bago ma-install. Para magamit agad ito sa iPhone, pindutin ang Share button sa Safari at piliin ang ‘Add to Home Screen’.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Teksto ng Bibliya: Ang Dating Biblia, 1905 (public domain). Bagong isinulat ang kuwento at mga panalangin ayon sa daloy ng Apat na Tuntuning Espirituwal at hindi ito ang teksto ng opisyal na buklet. Ginawa gamit ang AI ang salin, pagsasalaysay at musika sa background, at ‘ikaw’ ang sinasabi ng boses sa halip na pangalan mo. Sa device na ito lang naka-save ang pangalang inilagay mo at ang progreso mo."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Teksto ng Bibliya: Ang Dating Biblia, 1905 (public domain). Bagong isinulat ang kuwento at mga panalangin ayon sa daloy ng Apat na Tuntuning Espirituwal at hindi ito ang teksto ng opisyal na buklet. Ginawa gamit ang AI ang salin, pagsasalaysay at musika sa background, at ‘ikaw’ ang sinasabi ng boses sa halip na pangalan mo. Sa device na ito lang naka-save ang pangalang inilagay mo at ang progreso mo.",
+  "손 모양": "Estilo ng kamay",
+  "실사 남자손": "Makatotohanan, lalaki",
+  "실사 여자손": "Makatotohanan, babae",
+  "기존 남자손": "Klasiko, lalaki",
+  "기존 여자손": "Klasiko, babae"
  },
  "verses": {
   "jn3_16": [

@@ -3,7 +3,7 @@ import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url)), app = here + '../', web = here + 'web/';
 fs.rmSync(web, { recursive: true, force: true }); fs.mkdirSync(web);
 for (const f of ['app.js', 'hand.js', 'lang.js', 'narrator.js', 'sand.js', 'scenes.js', 'sound.js', 'story.js', 'style.css', 'icon.png']) fs.copyFileSync(app + f, web + f);
-fs.cpSync(app + 'music', web + 'music', { recursive: true, filter: f => !f.endsWith('.DS_Store') }); fs.cpSync(app + 'lang', web + 'lang', { recursive: true, filter: f => !f.endsWith('.DS_Store') });
+fs.cpSync(app + 'hands', web + 'hands', { recursive: true, filter: f => !f.endsWith('.DS_Store') }); fs.cpSync(app + 'music', web + 'music', { recursive: true, filter: f => !f.endsWith('.DS_Store') }); fs.cpSync(app + 'lang', web + 'lang', { recursive: true, filter: f => !f.endsWith('.DS_Store') });
 // 외국어 녹음(100MB 안팎)은 담지 않는다. 앱에서 외국어 낭독은 공개 사이트에서 받아 들려준다(narrator.js 의 who)
 fs.cpSync(app + 'voice', web + 'voice', { recursive: true, filter: f => !f.endsWith('.DS_Store') && !f.endsWith('.m4a') }); fs.cpSync(here + 'fonts', web + 'fonts', { recursive: true });
 fs.writeFileSync(web + 'fonts.css', ['NanumGothic', 'GowunBatang'].flatMap(f => [[400, 'Regular'], [700, 'Bold']].map(([w, n]) => `@font-face{font-family:"${f.replace(/(?=[A-Z])/g, ' ').trim()}";font-weight:${w};src:url(fonts/${f}-${n}.ttf)}\n`)).join(''));

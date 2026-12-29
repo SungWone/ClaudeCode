@@ -326,7 +326,12 @@ WORDS["de"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "Auf Android öffnest du die heruntergeladene Datei, um die App zu installieren. Die iPhone-Datei ist für Entwicklungszwecke gedacht und muss vor der Installation mit einem Apple-Account signiert werden. Wenn du die App auf dem iPhone sofort nutzen möchtest, tippe in Safari auf „Teilen“ und wähle „Zum Home-Bildschirm“.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Bibeltext: Lutherbibel 1912 (gemeinfrei), Rechtschreibung behutsam angepasst. Geschichte und Gebete wurden nach dem Gedankengang der vier geistlichen Gesetze neu geschrieben und sind nicht der Text des offiziellen Heftes. Übersetzung, Vorlesestimme und Hintergrundmusik wurden mit KI erstellt. Beim Vorlesen heißt es „du“ statt deines Namens. Der eingegebene Name und dein Fortschritt werden nur auf diesem Gerät gespeichert."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Bibeltext: Lutherbibel 1912 (gemeinfrei), Rechtschreibung behutsam angepasst. Geschichte und Gebete wurden nach dem Gedankengang der vier geistlichen Gesetze neu geschrieben und sind nicht der Text des offiziellen Heftes. Übersetzung, Vorlesestimme und Hintergrundmusik wurden mit KI erstellt. Beim Vorlesen heißt es „du“ statt deines Namens. Der eingegebene Name und dein Fortschritt werden nur auf diesem Gerät gespeichert.",
+  "손 모양": "Handstil",
+  "실사 남자손": "Echt, Mann",
+  "실사 여자손": "Echt, Frau",
+  "기존 남자손": "Klassisch, Mann",
+  "기존 여자손": "Klassisch, Frau"
  },
  "verses": {
   "jn3_16": [

@@ -6,7 +6,7 @@ public class Main extends Activity {
   static final String HOST = "app.sayeongri", ORIGIN = "https://" + HOST;
   private WebView web; private FrameLayout root; private byte[] card;
   private static final Map<String, String> TYPES = new HashMap<>();
-  static { String[] t = {"html","text/html","js","text/javascript","css","text/css","txt","text/plain","ttf","font/ttf","mp3","audio/mpeg"}; for (int i = 0; i < t.length; i += 2) TYPES.put(t[i], t[i + 1]); }
+  static { String[] t = {"html","text/html","js","text/javascript","css","text/css","txt","text/plain","ttf","font/ttf","mp3","audio/mpeg","webp","image/webp"}; for (int i = 0; i < t.length; i += 2) TYPES.put(t[i], t[i + 1]); }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);

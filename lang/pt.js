@@ -326,7 +326,12 @@ WORDS["pt"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "No Android, abra o arquivo baixado para instalar. O arquivo para iPhone é destinado a desenvolvedores e precisa ser assinado com uma conta Apple antes da instalação. Para usar no iPhone agora mesmo, toque no botão Compartilhar do Safari e escolha “Adicionar à Tela de Início”.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Texto bíblico: Bíblia Portuguesa Mundial (domínio público). A história e as orações foram escritas especialmente, seguindo a linha das Quatro Leis Espirituais, e não são o texto do livreto oficial. A tradução, a narração e a música de fundo foram feitas com IA, e a narração diz “você” em vez do seu nome. O nome que você digita e o seu progresso ficam salvos apenas neste aparelho."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Texto bíblico: Bíblia Portuguesa Mundial (domínio público). A história e as orações foram escritas especialmente, seguindo a linha das Quatro Leis Espirituais, e não são o texto do livreto oficial. A tradução, a narração e a música de fundo foram feitas com IA, e a narração diz “você” em vez do seu nome. O nome que você digita e o seu progresso ficam salvos apenas neste aparelho.",
+  "손 모양": "Estilo da mão",
+  "실사 남자손": "Realista, homem",
+  "실사 여자손": "Realista, mulher",
+  "기존 남자손": "Clássica, homem",
+  "기존 여자손": "Clássica, mulher"
  },
  "verses": {
   "jn3_16": [

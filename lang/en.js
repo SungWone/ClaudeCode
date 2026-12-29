@@ -326,7 +326,12 @@ WORDS["en"] = {
   "안드로이드": "Android",
   "아이폰": "iPhone",
   "안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.": "On Android, open the downloaded file to install it. The iPhone file is for developers and must be signed with an Apple account before it can be installed. To use this on an iPhone right away, tap the Share button in Safari and choose ‘Add to Home Screen’.",
-  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Bible text: World English Bible (public domain). The story and prayers were newly written following the flow of the Four Spiritual Laws and are not the text of the official booklet. The translation, narration and background music were made with AI, and the narration says ‘you’ instead of your name. The name you enter and your progress are stored only on this device."
+  "성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.": "Bible text: World English Bible (public domain). The story and prayers were newly written following the flow of the Four Spiritual Laws and are not the text of the official booklet. The translation, narration and background music were made with AI, and the narration says ‘you’ instead of your name. The name you enter and your progress are stored only on this device.",
+  "손 모양": "Hand style",
+  "실사 남자손": "Lifelike, man",
+  "실사 여자손": "Lifelike, woman",
+  "기존 남자손": "Classic, man",
+  "기존 여자손": "Classic, woman"
  },
  "verses": {
   "jn3_16": [

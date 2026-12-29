@@ -93,12 +93,54 @@ void main(){
       lit: { sand: [[.92, .66, .52], [1, .7, .34], [.3, .25, .23]], star: [[.46, .5, .72], [.55, .68, 1], [.12, .14, .28]], ink: [[.92, .7, .59], [.5, .45, .4], [.32, .35, .41]], snow: [[.94, .73, .64], [.8, .9, 1], [.24, .34, .52]], water: [[.9, .69, .58], [.5, .95, .95], [.12, .3, .38]] }
     }
   };
+  /* 실사 손: 네 자세(집기·가리키기·손바닥·주먹)를 담은 그림 hands/{m,f}.webp 을 손끝에 맞춰 돌리고 옮긴다. 빨리 움직이면 번진다 */
+  const PHOTO = `precision highp float;
+uniform sampler2D tex; uniform vec2 tip, rot, spot, blur; uniform float k, q, high, cell, mir, fade, shade, brush; uniform vec3 tint, rim;
+vec4 at(vec2 s){ if (s.x < 1. || s.x > 559. || s.y < 0.) return vec4(0.); return texture2D(tex, vec2((cell * 560. + s.x) / 2240., min(s.y, 1392.) / 1400.)); }
+float rod(vec2 p, vec2 a, vec2 b, float r0, float r1){ vec2 v = b - a; float t = clamp(dot(p - a, v) / dot(v, v), 0., 1.); return 1. - smoothstep(-1., 1., length(p - a - v * t) - mix(r0, r1, t)); }
+void main(){
+  vec2 c = vec2(gl_FragCoord.x, high - gl_FragCoord.y) / q - tip, d = vec2(c.x * rot.x + c.y * rot.y, c.y * rot.x - c.x * rot.y), e = vec2(blur.x * rot.x + blur.y * rot.y, blur.y * rot.x - blur.x * rot.y) / k; d.x *= mir; e.x *= mir;
+  vec2 s = d / k + spot; vec4 o = vec4(0.); float n = dot(e, e) > 4. ? 9. : 1.;
+  for (int i = 0; i < 9; i++) { if (float(i) >= n) break; o += at(s + e * (n > 1. ? float(i) / 8. - .5 : 0.)); } o /= n;
+  if (o.a > .01) { // 아래에서 비치는 빛: 위는 어둡고 테두리만 밝다
+    float g = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; g += at(s + vec2(cos(a), sin(a)) * 9.).a; } vec3 z = o.rgb / o.a; float skin = clamp((dot(z, vec3(.333)) - .13) / .16, 0., 1.), w = clamp((1. - g / 8.) * 1.7, 0., 1.) * skin * .45;
+    o.rgb = (z * mix(vec3(.75), tint, skin) * (1. - w) + rim * w) * o.a; }
+  if (brush > .5) { vec2 t = spot, p = t + vec2(26., 92.), f = t + vec2(105., 372.); float hid = 1. - smoothstep(4., 14., abs(s.y - p.y - 24.) - 26.) * 1.; // 붓: 엄지가 덮은 곳은 가려진다
+    float a = rod(s, t + vec2(15., 53.), f, 6., 8.) * (1. - hid * step(.5, o.a)), b = rod(s, t, t + vec2(15., 53.), .8, 9.); vec3 w = vec3(.56, .38, .19) * (.8 + .4 * smoothstep(-8., 8., f.x - s.x - (f.y - s.y) * .285)); o = mix(o, vec4(w, 1.), a); o = mix(o, vec4(.09, .08, .08, 1.), b); }
+  if (shade > 0. && o.a < 1.) { float g = 0.; for (int i = 0; i < 6; i++) { float a = float(i) * 1.047; g += at(s + vec2(cos(a), sin(a)) * 13. - vec2(14. * mir, 20.)).a; } o.a += (1. - o.a) * g / 6. * shade; }
+  gl_FragColor = o * fade;
+}`;
+  const SPOT = { pinch: [0, 306, 80], point: [1, 230, 60], palm: [2, 254, 230], fist: [3, 260, 76] }, NAT = { pinch: -1, point: 1, palm: -1, fist: 1 }, POSE = { flat: 'palm', fist: 'fist', pour: 'pinch', draw: 'point', pen: 'pinch' }; // NAT: 그림 속 손이 왼손(-1)인지 오른손(1)인지
+  const GRADE = { sand: [[.74, .63, .54], [.92, .47, .15], 0], star: [[.44, .49, .78], [.5, .64, 1], 0], ink: [[.95, .9, .88], [.8, .6, .5], .22], snow: [[.92, .94, 1], [.8, .85, .95], .24], water: [[.8, .84, .82], [.5, .92, .92], 0] };
+  let photo = '', pun = null; const art = {}; // art[손]: { img, tex, bad }
+  function fetchArt(k) { if (art[k]) return; const a = art[k] = { img: new Image() }; a.img.onload = () => { a.ok = true; if (!raf && gl) { last = performance.now(); raf = requestAnimationFrame(loop); } }; a.img.onerror = () => { a.bad = true; }; a.img.src = `hands/${k}.webp`; }
+  const real = () => photo && pun && !art[photo]?.bad;
+  function drawPhoto(H) {
+    const a = art[photo], { P, vis, side } = H, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !a.ok || vis <= .01) return;
+    const q = Math.min(devicePixelRatio || 1, 2), nw = Math.round(w * q), nh = Math.round(h * q); if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; }
+    gl.useProgram(pun.pr); gl.bindTexture(gl.TEXTURE_2D, a.tex || null);
+    if (!a.tex) { a.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); for (const [p, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a.img); } catch { a.bad = true; return; } }
+    const k = K * .44, bx = w * (.5 + .21 * side), jig = H.po === 'pinch' && H.pouring ? [Math.sin(H.clock * 57) * 1.6 * k, Math.cos(H.clock * 69) * 1.2 * k] : [0, 0], X = P.x + jig[0], Y = P.y + jig[1];
+    const sp = Math.hypot(P.vx, P.vy), len = Math.min(56 * k, Math.max(0, sp - 420 * k) * .02), blur = sp ? [P.vx / sp * len, P.vy / sp * len] : [0, 0], l = GRADE[look] || GRADE.sand;
+    gl.viewport(0, 0, nw, nh); gl.enable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const show = (name, f) => {
+      const [cell, sx, sy] = SPOT[name], pen = look === 'ink' && side > 0 && name === 'pinch', a = Math.atan2(-(bx - X) * .58, h + 720 * k - Y) * .9 + (name === 'point' ? -.16 * side : 0), c = Math.cos(a), s = Math.sin(a), spot = pen ? [sx - 26, sy - 92] : [sx, sy], m = NAT[name] * side;
+      const cor = [[0, 0], [560, 0], [560, 2600], [0, 2600]].map(([x, y]) => { const u = (x - spot[0]) * k * m, v = (y - spot[1]) * k; return [X + u * c - v * s, Y + u * s + v * c]; }), xs = cor.map(p => p[0]), ys = cor.map(p => p[1]), g = 40 * k;
+      const x0 = Math.max(0, Math.floor((Math.min(...xs) - g) * q)), x1 = Math.min(nw, Math.ceil((Math.max(...xs) + g) * q)), y0 = Math.max(0, Math.floor((Math.min(...ys) - g) * q)), y1 = Math.min(nh, Math.ceil((Math.max(...ys) + g) * q)); if (x1 <= x0 || y1 <= y0) return;
+      gl.scissor(x0, nh - y1, x1 - x0, y1 - y0); const { u } = pun; gl.uniform2f(u.tip, X, Y); gl.uniform2f(u.rot, c, s); gl.uniform2f(u.spot, ...spot); gl.uniform2f(u.blur, ...blur);
+      for (const [n, v] of [['k', k], ['q', q], ['high', nh], ['cell', cell], ['mir', m], ['fade', f], ['shade', l[2]], ['brush', pen ? 1 : 0]]) gl.uniform1f(u[n], v);
+      gl.uniform3fv(u.tint, l[0]); gl.uniform3fv(u.rim, l[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    if (H.turn < 1) show(H.was, 1 - H.turn * H.turn); show(H.po, H.turn < 1 ? Math.sqrt(H.turn) : 1);
+  }
+
   const flat = p => [p.p, p.r, ...p.f.flat(), ...p.t.flat()]; for (const k in KIND) KIND[k].vec = Object.fromEntries(Object.entries(KIND[k].pose).map(([n, p]) => [n, flat(p)]));
   let S = KIND.m; // 지금 그리는 손
 
-  let cv, gl, un, on = true, look = 'sand', raf = 0, last = 0, K = 1;
+  let bone, cv, gl, un, on = true, look = 'sand', raf = 0, last = 0, K = 1;
   // 두 손: side 1은 오른손, -1은 오른손을 거울에 비춘 왼손. 저마다 따로 움직인다
-  const one = side => ({ side, goalAt: -1e9, goal: null, gv: [0, 0], gp: null, vis: 0, clock: side < 0 ? 7 : 0, P: { x: 0, y: 0, vx: 0, vy: 0, z: 1, a: 0, av: 0, e: 0, ev: 0, b: 0, bv: 0 }, pose: S.vec.rest.slice(), vel: S.vec.rest.map(() => 0), mix: { draw: 0, pour: 0, flat: 0, rest: 1, pen: 0 } });
+  const one = side => ({ side, goalAt: -1e9, goal: null, gv: [0, 0], gp: null, vis: 0, clock: side < 0 ? 7 : 0, P: { x: 0, y: 0, vx: 0, vy: 0, z: 1, a: 0, av: 0, e: 0, ev: 0, b: 0, bv: 0 }, pose: S.vec.rest.slice(), vel: S.vec.rest.map(() => 0), mix: { draw: 0, pour: 0, flat: 0, rest: 1, pen: 0 }, po: 'pinch', was: 'pinch', turn: 1, pouring: false });
   const R = one(1), L = one(-1), pair = [L, R], of = side => side < 0 ? L : R;
   const buf = new Float32Array(N * 4), buf2 = new Float32Array(N * 4);
 
@@ -106,8 +148,10 @@ void main(){
     cv = canvas; gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const build = () => {
+      for (const k in art) art[k].tex = null; try { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, PHOTO)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+        pun = { pr, u: Object.fromEntries(['tip', 'rot', 'spot', 'blur', 'k', 'q', 'high', 'cell', 'mir', 'fade', 'shade', 'brush', 'tint', 'rim'].map(n => [n, gl.getUniformLocation(pr, n)])) }; } catch (e) { console.warn('실사 손을 그릴 수 없습니다', e.message); pun = null; }
       const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr); bone = pr;
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
       un = Object.fromEntries(['A', 'B', 'org', 'px', 'fade', 'lift', 'brush', 'man', 'skin', 'under', 'cloth'].map(n => [n, gl.getUniformLocation(pr, n)]));
     };
@@ -135,7 +179,7 @@ void main(){
     const { P, pose, mix, vis, side } = H, lift = P.z, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !un) return;
     const q = Math.min(devicePixelRatio || 1, 2), nw = Math.round(w * q), nh = Math.round(h * q); if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; }
     if (vis <= .01) return;
-    const b = bones(pose), pen = look === 'ink' && side > 0;
+    gl.useProgram(bone); const b = bones(pose), pen = look === 'ink' && side > 0;
     // 모래에 닿는 점: 자세마다 손끝이 다르다
     const I = b.tips[1], av = (...p) => [0, 1, 2].map(i => p.reduce((s, c) => s + c[i], 0) / p.length); // 검지 끝
     const spots = { draw: I, pour: av(I, b.thumb), flat: av(b.tips[0], b.tips[2], b.tips[4]), rest: I, pen: [I[0] - 4, I[1] + 9, I[2] - 5] };
@@ -174,7 +218,10 @@ void main(){
     // 손이 올라가면 아래팔이 바깥으로 더 눕고, 손목이 그만큼 세워진다. 팔꿈치는 조금 늦게 따라온다
     const fore = lean - .36 * high + sway * 1.6; P.ev += ((fore - P.e) * 52 - P.ev * 13) * dt; P.e += P.ev * dt;
     const el = (.1 + .72 * high) * (1 + .25 * lean) + Math.max(0, -lean) * .35 * high - vx / K * .00012; P.bv += ((el - P.b) * 34 - P.bv * 10.5) * dt; P.b += P.bv * dt;
-    const m = !active ? 'rest' : look === 'ink' && side > 0 ? 'pen' : travel > .8 ? 'rest' : goal.mode;
+    const m = !active ? 'rest' : look === 'ink' && side > 0 ? 'pen' : travel > .8 ? 'rest' : goal.mode === 'fist' ? 'flat' : goal.mode;
+    // 실사 손의 자세: 옮겨 가는 길의 중간쯤에서 바꾸고, 쉴 때는 하던 자세 그대로 있는다
+    const po = active && (look === 'ink' && side > 0 ? 'pinch' : POSE[goal.mode]); H.pouring = active && goal.mode === 'pour' && travel < .3; H.turn = Math.min(1, H.turn + dt * 11);
+    if (po && po !== H.po && H.turn >= 1 && (travel < .75 || !H.vis)) { H.was = H.po; H.po = po; H.turn = H.vis > .1 ? 0 : 1; }
     for (const n in mix) mix[n] += ((n === m ? 1 : 0) - mix[n]) * (1 - Math.exp(-dt * 11));
     // 마디마다 조금씩 다른 때에 움직여야 손처럼 보인다
     const t = S.vec[m], drag = Math.max(-1, Math.min(1, P.vy / K / 900)), tug = Math.max(-1, Math.min(1, vx / K / 900));
@@ -189,14 +236,14 @@ void main(){
   function loop(now) {
     raf = 0; const dt = Math.min(.05, (now - last) / 1000), n = Math.max(1, Math.ceil(dt / .009)); last = now; let live = false;
     for (const H of pair) if (H.goal || H.vis) { let v; for (let i = 0; i < n; i++) v = step(H, dt / n); live = live || v; }
-    wipe(); pair.forEach(draw); if (live) raf = requestAnimationFrame(loop);
+    wipe(); pair.forEach(real() ? drawPhoto : draw); if (live) raf = requestAnimationFrame(loop);
   }
   return {
     init,
     get ok() { return !!gl && on; },
     goal(x, y, mode, side = 1) { // x, y는 그림판의 CSS 픽셀
       if (!gl || !on) return; const H = of(side), now = performance.now(), { gv, gp } = H;
-      if (!H.vis && now - H.goalAt > 160) { const w = cv.clientWidth, h = cv.clientHeight; Object.assign(H.P, { x: w * (.5 + .3 * side), y: h + 90, vx: 0, vy: -200, z: 1, a: -.2, av: 0 }); H.pose = S.vec.rest.slice(); H.vel.fill(0); }
+      if (!H.vis && now - H.goalAt > 160) { const w = cv.clientWidth, h = cv.clientHeight; Object.assign(H.P, { x: w * (.5 + .3 * side), y: h + (real() ? 120 * K : 90), vx: 0, vy: -200, z: 1, a: -.2, av: 0 }); H.pose = S.vec.rest.slice(); H.vel.fill(0); }
       H.goalAt = now; const e = gp ? (now - gp[2]) / 1000 : 0; // 이어지는 획이면 속도를 재고, 자리를 옮기면 새로 잰다
       if (e > 0) { const l = 1300 * K, f = Math.min(1, e * 14), jump = e > .1 || Math.hypot(x - gp[0], y - gp[1]) > 70 * K; [x - gp[0], y - gp[1]].forEach((d, i) => { gv[i] += ((jump ? 0 : Math.max(-l, Math.min(l, d / e))) - gv[i]) * f; }); }
       if (!gp || e > 0) H.gp = [x, y, now]; H.goal = { x, y, mode }; if (!raf) { last = now; raf = requestAnimationFrame(loop); }
@@ -205,6 +252,6 @@ void main(){
     leave() { L.goalAt = R.goalAt = -1e9; },
     setOn(v) { on = v; if (!v) { for (const H of pair) Object.assign(H, { vis: 0, goalAt: -1e9, goal: null }); cancelAnimationFrame(raf); raf = 0; if (gl) wipe(); } },
     setLook(l) { look = l; },
-    setKind(k) { S = KIND[k] || KIND.m; } // 'f' 여자 손, 'm' 남자 손. 그리는 중이면 자세가 이어지며 바뀐다
+    setKind(k, style) { S = KIND[k] || KIND.m; photo = style === 'photo' ? (k === 'f' ? 'f' : 'm') : ''; if (photo) fetchArt(photo); if (gl && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } } // 'f' 여자 손, 'm' 남자 손. style 'photo'는 실사 손. 그리는 중이면 이어지며 바뀐다
   };
 })();
