@@ -24,14 +24,32 @@
     <label><input type="radio" name="look" id="look-sand" value="sand" checked>샌드아트</label>
     <label><input type="radio" name="look" id="look-star" value="star">별빛</label>
     <label><input type="radio" name="look" id="look-ink" value="ink">수묵</label>
+    <label><input type="radio" name="look" id="look-snow" value="snow">눈아트</label>
+    <label><input type="radio" name="look" id="look-water" value="water">물아트</label>
   </fieldset>
-  <fieldset class="two"><legend>목소리</legend>
-    <label><input type="radio" name="who" id="who-m" value="m" checked>남성</label>
-    <label><input type="radio" name="who" id="who-f" value="f">여성</label>
+  <label class="row"><input type="checkbox" id="handOn" checked>그리는 손 보기</label>
+  <fieldset class="two"><legend>손과 목소리</legend>
+    <label><input type="radio" name="who" id="who-m" value="m" checked>남자</label>
+    <label><input type="radio" name="who" id="who-f" value="f">여자</label>
+  </fieldset>
+  <fieldset class="four"><legend>낭독 속도</legend>
+    <label><input type="radio" name="rate" id="rate-1" value="1" checked>보통</label>
+    <label><input type="radio" name="rate" id="rate-12" value="1.2">1.2배</label>
+    <label><input type="radio" name="rate" id="rate-15" value="1.5">1.5배</label>
+    <label><input type="radio" name="rate" id="rate-2" value="2">2배</label>
   </fieldset>
   <label class="row"><input type="checkbox" id="voice" checked>목소리로 읽어 주기</label>
   <button id="again" type="button">이 장면 다시 듣기</button>
-  <label class="row"><input type="checkbox" id="sound">배경음과 모래 소리</label>
+  <fieldset class="four"><legend>배경음악</legend>
+    <label><input type="radio" name="music" id="music-bell" value="bell">종소리</label>
+    <label><input type="radio" name="music" id="music-piano" value="piano">피아노</label>
+    <label><input type="radio" name="music" id="music-strings" value="strings">현악</label>
+    <label><input type="radio" name="music" id="music-guitar" value="guitar">기타</label>
+    <label><input type="radio" name="music" id="music-gayageum" value="gayageum">가야금</label>
+    <label><input type="radio" name="music" id="music-harp" value="harp">하프</label>
+    <label><input type="radio" name="music" id="music-off" value="off">끄기</label>
+  </fieldset>
+  <label class="row"><input type="checkbox" id="sound">모래 스치는 소리</label>
   <p>장면으로 바로 가기</p>
   <nav id="jump"></nav>
   <div id="apps" hidden>
@@ -39,12 +57,13 @@
     <nav><a href="download/sayeongri.apk" download="sayeongri.apk">안드로이드<small>APK, 17MB</small></a><a href="download/sayeongri.ipa" download="sayeongri.ipa">아이폰<small>IPA, 17MB</small></a></nav>
     <p class="fine">안드로이드는 받은 파일을 열어 설치합니다. 아이폰 파일은 Apple 계정으로 서명해야 설치되는 개발용입니다. 아이폰에서 바로 쓰려면 Safari의 공유 버튼에서 ‘홈 화면에 추가’를 누르세요.</p>
   </div>
-  <p class="fine">성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독은 AI 음성이며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.</p>
+  <p class="fine">성경 본문은 개역한글판입니다. 이야기와 기도문은 사영리의 흐름을 따라 새로 쓴 글이며, 공식 소책자의 본문이 아닙니다. 낭독과 배경음악은 AI로 만들었으며, 이름 대신 ‘당신’으로 읽습니다. 입력한 이름과 진행 상황은 이 기기에만 저장됩니다.</p>
 </div>
 <main>
-  <div id="stage"><canvas id="sand" role="img" aria-label=""></canvas><p id="hint" hidden></p></div>
+  <div id="stage"><canvas id="sand" role="img" aria-label=""></canvas><canvas id="hand" aria-hidden="true"></canvas><p id="hint" hidden></p></div>
   <section id="panel" aria-live="polite"></section>
 </main>
+<script src="hand.js"></script>
 <script src="sand.js"></script>
 <script src="scenes.js"></script>
 <script src="story.js"></script>

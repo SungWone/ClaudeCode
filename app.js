@@ -4,9 +4,10 @@
   const WEB = !window.SandNative && !window.claude; // 앱 내려받기는 웹에서만 보인다. 첫 화면의 APK 링크는 아이폰·아이패드에서 숨긴다
   const main = document.querySelector('main'), panel = $('panel'), hint = $('hint');
   const fresh = () => ({ name: '', heart: '', tried: [], line: 0 });
+  const TUNES = ['bell', 'piano', 'strings', 'guitar', 'gayageum', 'harp', 'off'];
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, voice: saved.voice ?? true, who: saved.who === 'f' ? 'f' : 'm', told: !!saved.told };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, music: TUNES.includes(saved.music) ? saved.music : saved.sound === false ? 'off' : 'bell', voice: saved.voice ?? true, who: (saved.kind || saved.who) === 'f' ? 'f' : 'm', told: !!saved.told, hand: saved.hand ?? true, rate: [1, 1.2, 1.5, 2].includes(saved.rate) ? saved.rate : 1 };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -72,10 +73,10 @@
   function title(say, pick) {
     say.append(el('h1', '', '4영리에 대해서 들어보셨습니까?'), el('p', '', '당신의 선택을 따라 모래 그림이 그려지는 네 가지 이야기입니다. 정답은 없습니다. 지금 마음 그대로 고르면 됩니다.'));
     const f = el('label', 'field', '부를 이름 (안 적어도 됩니다)'), i = el('input'); i.id = 'name'; i.maxLength = 12; i.autocomplete = 'off'; i.value = S.name || saved.S?.name || ''; f.append(i); pick.append(f);
-    const start = () => { S = { ...fresh(), name: i.value.trim().replace(/님$/, '') }; Sound.set(pref.sound); go('cover'); };
+    const start = () => { S = { ...fresh(), name: i.value.trim().replace(/님$/, '') }; Sound.start(); go('cover'); };
     i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) start(); };
     button(pick, '이야기 시작하기', 'main', start);
-    if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, '지난번에 이어서 하기', '', () => { S = { ...fresh(), ...b }; Sound.set(pref.sound); go(a); }); }
+    if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, '지난번에 이어서 하기', '', () => { S = { ...fresh(), ...b }; Sound.start(); go(a); }); }
     const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     if (WEB && !apple) { const d = el('a', 'get', '안드로이드 앱 내려받기 (17MB)'); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
   }
@@ -146,17 +147,21 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   $('back').onclick = () => { const p = trail.pop(); if (!p) return; S = JSON.parse(p[1]); go(p[0], { back: 1 }); };
   JUMP.forEach(([id, t]) => button($('jump'), t, '', () => go(id)));
-  const setLook = l => { pref.look = l; document.body.dataset.look = l; Sand.setLook(l); window.SandNative?.tint(getComputedStyle(document.body).getPropertyValue('--bg').trim()); };
+  const setLook = l => { pref.look = l; document.body.dataset.look = l; Sand.setLook(l); Hand.setLook(l); window.SandNative?.tint(getComputedStyle(document.body).getPropertyValue('--bg').trim()); };
   document.getElementsByName('look').forEach(r => { r.checked = r.value === pref.look; r.onchange = () => { setLook(r.value); keep(); }; });
-  $('sound').checked = pref.sound; $('sound').onchange = e => { pref.sound = e.target.checked; Sound.set(pref.sound); keep(); };
+  $('sound').checked = pref.sound; $('sound').onchange = e => { pref.sound = e.target.checked; Sound.grains(pref.sound); keep(); }; Sound.grains(pref.sound);
+  Sound.tune(pref.music); document.getElementsByName('music').forEach(r => { r.checked = r.value === pref.music; r.onchange = () => { pref.music = r.value; Sound.tune(pref.music); Sound.start(); keep(); }; }); // 고르면 바로 들려준다
   const setVoice = v => { pref.voice = v; Narrator.set(v); $('voice').checked = v; $('voiceBtn').textContent = v ? '낭독 켬' : '낭독 끔'; $('voiceBtn').setAttribute('aria-pressed', v); };
   const flip = v => { setVoice(v); if (v) Narrator.again(); keep(); };
   $('voiceBtn').onclick = () => flip(!pref.voice); $('voice').onchange = e => flip(e.target.checked);
   Narrator.who(pref.who); Narrator.onDone(() => lock(false));
-  document.getElementsByName('who').forEach(r => { r.checked = r.value === pref.who; r.onchange = () => { pref.who = r.value; Narrator.who(r.value); flip(true); }; });
+  document.getElementsByName('who').forEach(r => { r.checked = r.value === pref.who; r.onchange = () => { pref.who = r.value; Narrator.who(r.value); Hand.setKind(r.value); flip(pref.voice); }; }); // 손과 목소리는 늘 짝이다
+  Hand.setKind(pref.who);
+  Narrator.speed(pref.rate); document.getElementsByName('rate').forEach(r => { r.checked = +r.value === pref.rate; r.onchange = () => { pref.rate = +r.value; Narrator.speed(pref.rate); keep(); }; });
   $('again').onclick = () => { menu(false); Narrator.again(); }; setVoice(pref.voice);
   document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); Narrator.pause(document.hidden); });
 
+  Hand.init($('hand')); $('handOn').checked = pref.hand; Hand.setOn(pref.hand); const setHand = v => { pref.hand = v; $('handOn').checked = v; Hand.setOn(v); keep(); }; $('handOn').onchange = e => setHand(e.target.checked);
   Sand.init($('sand')); setLook(pref.look); Sand.onBusy = b => Sound.sand(b); Sand.onTouch = b => Sound.sand(b);
   go('title');
 }

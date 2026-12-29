@@ -3,7 +3,7 @@
 const voiceKey = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 const Narrator = (() => {
   const au = new Audio(), have = new Set(VOICE_KEYS), heard = new Set(); let queue = [], now = null, on = true, last = [], dir = 'voice/', done = () => {}, seen = 0, still = 0;
-  au.preload = 'auto';
+  au.preload = 'auto'; au.preservesPitch = au.webkitPreservesPitch = true; // 빨라져도 목소리 높이는 그대로
   const mark = v => now?.el?.classList.toggle('reading', v);
   function step() {
     mark(false); now = queue.shift() || null;
@@ -26,6 +26,7 @@ const Narrator = (() => {
   return {
     read, stop, again() { if (!last.length) return; stop(); queue = last.slice(); step(); },
     who(w) { stop(); dir = w === 'f' ? 'voice/f/' : 'voice/'; },
+    speed(r) { au.defaultPlaybackRate = au.playbackRate = r; }, // 새 문단을 불러와도 빠르기가 이어진다. 읽는 중이면 바로 바뀐다
     set(v) { on = v; if (!v) quit(); },
     onDone(f) { done = f; }, // 끝까지 읽었거나, 끄거나, 읽을 수 없게 되었을 때
     pause(p) { if (now) p ? au.pause() : au.play().catch(() => {}); }
