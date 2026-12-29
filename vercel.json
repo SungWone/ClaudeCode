@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/voice/:lang(en|zh|zh-TW|ja|es|pt|fr|de|id|ms)/:path*", "destination": "https://sayeongri-voice.vercel.app/:lang/:path*" },
+    { "source": "/voice/:lang(th|tl|iba)/:path*", "destination": "https://sayeongri-voice-2.vercel.app/:lang/:path*" }
+  ]
+}

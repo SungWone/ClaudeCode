@@ -25,7 +25,8 @@ final class PageController: UIViewController, WKNavigationDelegate, WKScriptMess
         super.viewDidLoad()
         let c = WKWebViewConfiguration(); c.setURLSchemeHandler(WebFiles(), forURLScheme: appScheme)
         c.allowsInlineMediaPlayback = true; c.mediaTypesRequiringUserActionForPlayback = []
-        c.userContentController.addUserScript(WKUserScript(source: "window.SandNative = { save: b => webkit.messageHandlers.save.postMessage(b), tint: c => webkit.messageHandlers.tint.postMessage(c) };", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let land = (Locale.current.regionCode ?? "").filter { $0.isASCII && $0.isLetter } // 기기에 설정된 나라. 아이폰은 통신사 정보를 앱에 주지 않는다
+        c.userContentController.addUserScript(WKUserScript(source: "window.SandNative = { save: b => webkit.messageHandlers.save.postMessage(b), tint: c => webkit.messageHandlers.tint.postMessage(c), country: () => '\(land)' };", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         c.userContentController.add(self, name: "save"); c.userContentController.add(self, name: "tint")
         web = WKWebView(frame: .zero, configuration: c); web.isOpaque = false; web.scrollView.bounces = false; web.navigationDelegate = self
         web.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(web)
@@ -50,6 +51,9 @@ final class PageController: UIViewController, WKNavigationDelegate, WKScriptMess
     }
     @objc private func done(_ i: UIImage, error: Error?, context: UnsafeRawPointer) { saved(error == nil) }
     private func saved(_ ok: Bool) { web.evaluateJavaScript("window.sandSaved && sandSaved(\(ok))", completionHandler: nil) }
-    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) { decisionHandler(a.request.url?.scheme == appScheme ? .allow : .cancel) }
+    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let u = a.request.url; if a.navigationType == .linkActivated, let u = u, ["https", "tel"].contains(u.scheme ?? "") { UIApplication.shared.open(u) } // 상담 안내
+        decisionHandler(u?.scheme == appScheme ? .allow : .cancel)
+    }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
 }

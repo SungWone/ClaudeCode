@@ -16,11 +16,20 @@ public class Main extends Activity {
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setTextZoom(100);
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return HOST.equals(r.getUrl().getHost()) ? serve(r) : null; }
-      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+        if (HOST.equals(r.getUrl().getHost())) return false;
+        String c = r.getUrl().getScheme(); if (r.hasGesture() && ("https".equals(c) || "tel".equals(c))) try { startActivity(new Intent("tel".equals(c) ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, r.getUrl())); } catch (ActivityNotFoundException e) { } // 상담 안내
+        return true;
+      }
     });
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void save(String b64) { byte[] d = android.util.Base64.decode(b64, android.util.Base64.DEFAULT); runOnUiThread(() -> Main.this.save(d)); }
       @JavascriptInterface public void tint(String hex) { runOnUiThread(() -> Main.this.tint(hex)); }
+      /** 통신사가 알려 주는 나라. 없으면 유심, 그것도 없으면 기기에 설정된 나라. 권한이 필요 없다 */
+      @JavascriptInterface public String country() {
+        android.telephony.TelephonyManager t = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE); String c = t == null ? "" : t.getNetworkCountryIso();
+        if (t != null && (c == null || c.isEmpty())) c = t.getSimCountryIso(); return (c == null || c.isEmpty() ? Locale.getDefault().getCountry() : c).toUpperCase(Locale.ROOT);
+      }
     }, "SandNative");
     web.loadUrl(ORIGIN + "/index.html");
   }
