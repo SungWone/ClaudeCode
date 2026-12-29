@@ -264,7 +264,7 @@ WORDS["id"] = {
   "부를 이름 (안 적어도 됩니다)": "Nama Anda (boleh dikosongkan)",
   "이야기 시작하기": "Mulai cerita",
   "지난번에 이어서 하기": "Lanjutkan yang terakhir",
-  "안드로이드 앱 내려받기 (23MB)": "Unduh aplikasi Android (23 MB)",
+  "안드로이드 앱 내려받기 (24MB)": "Unduh aplikasi Android (24 MB)",
   "예수님의 이름으로 기도합니다. 아멘.": "Dalam nama Yesus saya berdoa. Amin.",
   "잠시 조용히 머물러도 좋습니다.": "Anda boleh berdiam sejenak dalam keheningan.",
   "소리 내어 따라 해 보세요. {n}줄 중 {k}번째 줄": "Ucapkan dengan suara lantang. Baris {k} dari {n}",

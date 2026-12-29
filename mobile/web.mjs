@@ -6,7 +6,7 @@ for (const f of ['app.js', 'hand.js', 'lang.js', 'narrator.js', 'sand.js', 'scen
 fs.cpSync(app + 'music', web + 'music', { recursive: true, filter: f => !f.endsWith('.DS_Store') }); fs.cpSync(app + 'lang', web + 'lang', { recursive: true, filter: f => !f.endsWith('.DS_Store') });
 // 외국어 녹음(100MB 안팎)은 담지 않는다. 앱에서 외국어 낭독은 공개 사이트에서 받아 들려준다(narrator.js 의 who)
 fs.cpSync(app + 'voice', web + 'voice', { recursive: true, filter: f => !f.endsWith('.DS_Store') && !f.endsWith('.m4a') }); fs.cpSync(here + 'fonts', web + 'fonts', { recursive: true });
-fs.writeFileSync(web + 'fonts.css', [[400, 'Regular'], [700, 'Bold']].map(([w, n]) => `@font-face{font-family:"Gowun Batang";font-weight:${w};src:url(fonts/GowunBatang-${n}.ttf)}\n`).join(''));
+fs.writeFileSync(web + 'fonts.css', ['NanumGothic', 'GowunBatang'].flatMap(f => [[400, 'Regular'], [700, 'Bold']].map(([w, n]) => `@font-face{font-family:"${f.replace(/(?=[A-Z])/g, ' ').trim()}";font-weight:${w};src:url(fonts/${f}-${n}.ttf)}\n`)).join(''));
 const html = fs.readFileSync(app + 'index.html', 'utf8'), out = html.replace(/<link rel="preconnect"[^>]*>\n/g, '').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, '<link rel="stylesheet" href="fonts.css">');
 if (/(src|href)="https?:/.test(out) || !out.includes('fonts.css')) throw new Error('바깥 주소가 남아 있습니다');
 fs.writeFileSync(web + 'index.html', out); console.log('web ready', [...fs.readdirSync(web + 'voice'), ...fs.readdirSync(web + 'voice/f')].filter(f => f.endsWith('.mp3')).length, 'voices');

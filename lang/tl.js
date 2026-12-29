@@ -264,7 +264,7 @@ WORDS["tl"] = {
   "부를 이름 (안 적어도 됩니다)": "Pangalan mo (puwedeng wala)",
   "이야기 시작하기": "Simulan ang kuwento",
   "지난번에 이어서 하기": "Ituloy kung saan ako huminto",
-  "안드로이드 앱 내려받기 (23MB)": "I-download ang Android app (23MB)",
+  "안드로이드 앱 내려받기 (24MB)": "I-download ang Android app (24MB)",
   "예수님의 이름으로 기도합니다. 아멘.": "Sa pangalan ni Jesus, Amen.",
   "잠시 조용히 머물러도 좋습니다.": "Manatili ka munang tahimik sandali, kung gusto mo.",
   "소리 내어 따라 해 보세요. {n}줄 중 {k}번째 줄": "Bigkasin ito. Linya {k} ng {n}",

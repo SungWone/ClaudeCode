@@ -7,7 +7,7 @@
   const TUNES = ['bell', 'piano', 'strings', 'guitar', 'gayageum', 'harp', 'off'];
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 저장 없이도 동작 */ }
   let S = fresh(), at = '', trail = [], shown = '', added = '', raf = 0;
-  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, music: TUNES.includes(saved.music) ? saved.music : saved.sound === false ? 'off' : 'bell', voice: saved.v ? saved.voice ?? true : true, v: 1, /* v: 예전에 꺼 둔 낭독도 한 번은 다시 켠다 */ who: (saved.kind || saved.who) === 'f' ? 'f' : 'm', told: !!saved.told, lang: LANGS[saved.lang] ? saved.lang : '', hand: saved.hand ?? true, rate: [1, 1.2, 1.5, 2].includes(saved.rate) ? saved.rate : 1 };
+  const pref = { look: saved.look || 'sand', sound: saved.sound ?? true, music: TUNES.includes(saved.music) ? saved.music : saved.sound === false ? 'off' : 'bell', voice: saved.v ? saved.voice ?? true : true, v: 1, /* v: 예전에 꺼 둔 낭독도 한 번은 다시 켠다 */ who: (saved.kind || saved.who) === 'f' ? 'f' : 'm', told: !!saved.told, lang: LANGS[saved.lang] ? saved.lang : '', fonts: Object.assign(Lang.own, saved.fonts), hand: saved.hand ?? true, rate: [1, 1.2, 1.5, 2].includes(saved.rate) ? saved.rate : 1 };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref, at: at === 'title' ? saved.at : at, S: at === 'title' ? saved.S : S })); } catch { /* 무시 */ } };
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -83,7 +83,7 @@
     button(pick, T('이야기 시작하기'), 'main', start);
     if (saved.at && saved.S && STORY[saved.at]) { const a = saved.at, b = saved.S; button(pick, T('지난번에 이어서 하기'), '', () => { S = { ...fresh(), ...b }; Sound.start(); go(a); }); }
     const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (WEB && !apple) { const d = el('a', 'get', T('안드로이드 앱 내려받기 (23MB)')); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
+    if (WEB && !apple) { const d = el('a', 'get', T('안드로이드 앱 내려받기 (24MB)')); d.href = 'download/sayeongri.apk'; d.setAttribute('download', 'sayeongri.apk'); pick.append(d); }
   }
   function prayer(say, pick, tell) {
     const k = S.line, amen = k >= PRAYER.length, line = T(amen ? '예수님의 이름으로 기도합니다. 아멘.' : PRAYER[k]);
@@ -167,10 +167,10 @@
   function tongues() { const s = el('select'); s.setAttribute('aria-label', 'Language'); for (const [k, t] of Object.entries(LANGS)) { const o = el('option', '', t); o.value = k; o.lang = k; s.append(o); } s.value = Lang.now; s.onchange = () => speak(s.value, true); return s; }
   const still = []; { // 화면에 박힌 글(위 단추와 메뉴)의 한국어 원문을 기억해 두고 언어가 바뀔 때마다 다시 적는다
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/[가-힣]/.test(n.data) && !n.parentElement.closest('script,#voiceBtn')) still.push([n, n.data]); } }
-  $('tongue').replaceChildren(tongues());
+  $('tongue').replaceChildren(tongues()); $('font').onchange = e => { Lang.wear(e.target.value); keep(); };
   function paint() {
     still.forEach(([n, t]) => { n.data = T(t); }); $('lights').setAttribute('aria-label', T('진행')); document.title = T('4영리에 대해서 들어보셨습니까?');
-    $('tongue').firstChild.value = Lang.now; $('voiceBtn').textContent = T(pref.voice ? '낭독 켬' : '낭독 끔');
+    $('tongue').firstChild.value = Lang.now; $('font').replaceChildren(...Lang.fonts().map(f => { const o = el('option', '', Lang.fontName(f)); o.value = f; return o; })); $('font').value = Lang.font; $('voiceBtn').textContent = T(pref.voice ? '낭독 켬' : '낭독 끔');
   }
   async function speak(l, chosen) {
     const i = $('name'); if (i) S.name = i.value.trim(); Narrator.stop();

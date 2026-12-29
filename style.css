@@ -11,7 +11,7 @@ body[data-look=water]{--bg:#05212e;--ink:#e2f8f5;--soft:#93c8cb;--line:#266477;-
 :lang(th) body{line-height:1.85}
 :lang(th) :is(h1,h2){line-height:1.5}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--font,"Gowun Batang","Nanum Myeongjo",AppleMyungjo,Batang,serif);overflow-wrap:break-word;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--font,"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif);overflow-wrap:break-word;overflow:hidden;display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--lit);outline-offset:3px}
@@ -73,6 +73,7 @@ body.telling #stage:has(#hint:not([hidden])) #sand{pointer-events:none}
 #menu label:has(:focus-visible){outline:3px solid var(--lit);outline-offset:2px}
 .tongue{display:flex;align-items:center;gap:10px}
 .tongue>span:last-child{flex:1}
+#menu .tongue>span:first-child{min-width:88px}
 .tongue select{width:100%;font:inherit;color:inherit;background:var(--raise);border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:0 10px;cursor:pointer}
 .tongues{display:flex;flex-wrap:wrap;gap:8px}
 .tongues button{font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}

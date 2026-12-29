@@ -19,8 +19,9 @@
 
 ## 휴대폰 앱 (`mobile/`)
 
-화면과 한국어 녹음, 글꼴을 앱에 담아 한국어는 인터넷 없이 동작합니다. 다른 언어의 글도 앱에 들어 있고, 낭독만 `https://sayeongri.vercel.app`에서 받아 들려줍니다. 처음 언어는 안드로이드는 통신사가 알려 주는 나라, 아이폰은 기기에 설정된 나라를 따릅니다. 버전은 `mobile/version.json`에서 올립니다.
+화면과 한국어 녹음, 한국어 글꼴 두 가지(나눔고딕, 고운바탕)를 앱에 담아 한국어는 인터넷 없이 동작합니다. 다른 글꼴은 인터넷에서 받습니다. 다른 언어의 글도 앱에 들어 있고, 낭독만 `https://sayeongri.vercel.app`에서 받아 들려줍니다. 처음 언어는 안드로이드는 통신사가 알려 주는 나라, 아이폰은 기기에 설정된 나라를 따릅니다. 버전은 `mobile/version.json`에서 올립니다.
 
 - 안드로이드(8.0 이상): `node mobile/android/build.mjs` → `mobile/android/dist/`에 APK. 처음 빌드할 때 `mobile/android/secrets/`에 서명 열쇠가 생깁니다. 잃어버리면 설치된 앱을 업데이트할 수 없으니 따로 보관하세요. 저장소에는 올리지 않습니다. 웹의 내려받기는 `download/sayeongri.apk`와 `download/sayeongri.ipa`이므로, 새로 빌드하면 그 이름으로 복사한 뒤 배포합니다.
 - iPhone·iPad(iOS 15 이상): `node mobile/ios/build.mjs` → `mobile/ios/dist/`에 서명 없는 ipa. 기기에 넣으려면 `mobile/ios/Sayeongri.xcodeproj`를 Xcode로 열고 자기 Apple 계정을 고른 뒤 실행합니다. `--sim`은 시뮬레이터용입니다.
-- 글꼴 고운바탕은 SIL Open Font License 1.1입니다(`mobile/fonts/`).
+- 화면 글꼴은 언어마다 메뉴에서 고르며 Google Fonts에서 받습니다. 목록과 기본값은 `lang.js`의 `FONTS`에 있습니다.
+- 앱에 담은 글꼴 나눔고딕과 고운바탕은 SIL Open Font License 1.1입니다(`mobile/fonts/`).

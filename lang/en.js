@@ -264,7 +264,7 @@ WORDS["en"] = {
   "부를 이름 (안 적어도 됩니다)": "Your name (optional)",
   "이야기 시작하기": "Begin the story",
   "지난번에 이어서 하기": "Continue where I left off",
-  "안드로이드 앱 내려받기 (23MB)": "Download the Android app (23MB)",
+  "안드로이드 앱 내려받기 (24MB)": "Download the Android app (24MB)",
   "예수님의 이름으로 기도합니다. 아멘.": "I pray in Jesus' name. Amen.",
   "잠시 조용히 머물러도 좋습니다.": "Stay quietly for a while, if you like.",
   "소리 내어 따라 해 보세요. {n}줄 중 {k}번째 줄": "Say it aloud. Line {k} of {n}",

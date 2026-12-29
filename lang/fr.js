@@ -264,7 +264,7 @@ WORDS["fr"] = {
   "부를 이름 (안 적어도 됩니다)": "Votre prénom (facultatif)",
   "이야기 시작하기": "Commencer le récit",
   "지난번에 이어서 하기": "Reprendre où j’en étais",
-  "안드로이드 앱 내려받기 (23MB)": "Télécharger l’appli Android (23 Mo)",
+  "안드로이드 앱 내려받기 (24MB)": "Télécharger l’appli Android (24 Mo)",
   "예수님의 이름으로 기도합니다. 아멘.": "Au nom de Jésus. Amen.",
   "잠시 조용히 머물러도 좋습니다.": "Si vous le voulez, restez un moment en silence.",
   "소리 내어 따라 해 보세요. {n}줄 중 {k}번째 줄": "Dites-le à voix haute. Ligne {k} sur {n}",
