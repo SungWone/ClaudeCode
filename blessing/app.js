@@ -147,8 +147,8 @@
   $('from').value = load('word-from', '').replace(/^(Moshua Choi|4laws\.life)$/, ''); // 예전에 저절로 채워진 이름은 지운다
   $('form').addEventListener('input', e => { if (e.target.id == 'link') return; if (e.target.name == 'rel') n = 0; draft(); });
   $('prev').onclick = () => turn(-1); $('fore').onclick = () => turn(1);
-  const PREVIEW = 'https://claude.ai/artifact/2tEDiNbmoWizAbWA8fK14x'; // claude.ai 미리보기 주소. 다른 곳에 올리면 그곳 주소를 저절로 씁니다.
-  $('form').onsubmit = e => { e.preventDefault(); const base = window.claude?.use && PREVIEW ? PREVIEW : location.href.split('#')[0]; $('link').value = base + pack(form()); $('made').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = LINES.send; speak($('lamb'), 'send'); };
+  const SITE = 'https://happynewyear2027.4laws.life/'; // 편지 링크는 어디서 만들든 이 주소로 시작한다
+  $('form').onsubmit = e => { e.preventDefault(); $('link').value = SITE + pack(form()); $('made').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = LINES.send; speak($('lamb'), 'send'); };
   $('copy').onclick = async () => { $('sent').textContent = await copy($('link').value) ? '링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.' : '링크를 길게 눌러 복사해 주세요.'; };
 
   $('fan').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
