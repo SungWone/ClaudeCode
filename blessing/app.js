@@ -161,8 +161,10 @@
 
   // 소리와 분위기
   let soundOn = load('word-sound', true);
-  const tell = () => { $('sound').textContent = soundOn ? '소리 켬' : '소리 끔'; $('sound').setAttribute('aria-pressed', soundOn); snd.set(soundOn, soundOn); };
+  let musicOn = load('word-music', true);
+  const tell = () => { $('music').textContent = musicOn ? '음악 켬' : '음악 끔'; $('music').setAttribute('aria-pressed', musicOn); $('sound').textContent = soundOn ? '소리 켬' : '소리 끔'; $('sound').setAttribute('aria-pressed', soundOn); snd.set(soundOn, soundOn, musicOn); };
   const flip = () => { soundOn = !soundOn; keep('word-sound', soundOn); tell(); };
+  $('music').onclick = () => { musicOn = !musicOn; keep('word-music', musicOn); tell(); };
   $('sound').onclick = () => { flip(); snd.play('tap'); }; tell();
   $('looks').innerHTML = LOOKS.map((o, i) => `<label><input type="radio" name="look" id="look-${i}" value="${i}"><span><i style="background:linear-gradient(${o.sky[0]},${o.deep} 45%,${o.sky[1]})"><u style="background:${o.gold}"></u><s style="background:${o.awn}"></s><s style="background:${o.bg}"></s></i>${o.n}</span></label>`).join('');
   $('looks').onchange = e => { dress(+e.target.value); keep('word-look', look); $('made').hidden = true; sky.play(1.6, 1.5); };
@@ -171,7 +173,7 @@
   $('moods').onclick = e => { if (e.target == $('moods')) $('moods').close(); };
   // 모든 단추의 효과음. 저마다 소리가 있는 단추는 뺀다
   const own = '#sound,#intro,#fan button,#any,#mix,#next,#lamb';
-  document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button') ? 'page' : 'tap')); }, true);
+  document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button') ? 'page' : 'tap')); }, true);
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });

@@ -1,12 +1,12 @@
-// 효과음(코드로 합성)과 더빙(voice/*.mp3). 브라우저 규칙 때문에 화면을 한 번 누른 뒤부터 소리가 납니다.
+// 효과음(코드로 합성), 더빙(voice/*.mp3), 배경음악(voice/music.mp3). 브라우저 규칙 때문에 화면을 한 번 누른 뒤부터 소리가 납니다.
 const snd = (() => {
-  let ac, out, fx, verb, noise, crack, meter, now = null, fxOn = true, voOn = true, last = 0, seq = 0;
+  let ac, out, fx, verb, noise, crack, meter, now = null, fxOn = true, voOn = true, muOn = true, tune, tuneOn, last = 0, seq = 0;
   const clips = {};
   const buf = (sec, f) => { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = f(i / ac.sampleRate, i, d); return b; };
   const build = () => {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
-    out = ac.createGain(); out.connect(comp); fx = ac.createGain(); fx.connect(out);
+    out = ac.createGain(); out.connect(comp); fx = ac.createGain(); fx.connect(out); tune = ac.createGain(); tune.gain.value = 0; tune.connect(ac.destination);
     noise = buf(2, () => Math.random() * 2 - 1);
     let k = 0; crack = buf(1.6, t => { if (Math.random() < .0011 * (1 - t / 1.6)) k = Math.random() * .9 + .1; k *= .985; return (Math.random() * 2 - 1) * k; });
     verb = ac.createConvolver(); verb.buffer = buf(1.8, t => (Math.random() * 2 - 1) * Math.exp(-t * 3.4)); const wet = ac.createGain(); wet.gain.value = .22; verb.connect(wet).connect(fx);
@@ -33,7 +33,15 @@ const snd = (() => {
     baa() { const t = ac.currentTime; tone(520, 780, t, .16, .15, 'triangle'); tone(780, 1040, t + .1, .18, .12, 'triangle'); },
   };
   const get = n => clips[n] ??= fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete clips[n]; return null; });
-  const hush = () => { seq++; if (now) { const n = now; now = null; try { n.src.stop(); } catch { } n.done(false); } if (ac) fx.gain.setTargetAtTime(1, ac.currentTime, .2); };
+  // 배경음악: 반복 재생하고, 더빙이 나오는 동안에는 작아진다
+  const LOUD = .3, LOW = .09; // music.mp3는 84초마다 이어지도록 끝과 처음을 겹쳐 두었다
+  const level = (sec = .8) => { if (ac) tune.gain.setTargetAtTime(!muOn ? 0 : now ? LOW : LOUD, ac.currentTime, sec); };
+  const music = async () => {
+    if (!muOn || !ac || tuneOn) return level();
+    tuneOn = true; const b = await get('music'); if (!b) { tuneOn = false; return; }
+    const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .2; s.loopEnd = 84.2; s.connect(tune); s.start(); level(1.5);
+  };
+  const hush = () => { seq++; if (now) { const n = now; now = null; try { n.src.stop(); } catch { } n.done(false); } if (ac) { fx.gain.setTargetAtTime(1, ac.currentTime, .2); level(); } };
   addEventListener('pagehide', hush);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { hush(); ac.suspend(); } else ac.resume(); });
   return {
@@ -45,14 +53,15 @@ const snd = (() => {
       hush(); if (!ac || !voOn) return false; const id = seq, b = await get(n);
       if (!b || id != seq || !voOn || document.hidden) return false;
       return new Promise(ok => {
-        const src = ac.createBufferSource(), me = { src, done(v) { me.done = () => { }; if (now == me) now = null; ok(v); } }; now = me; src.buffer = b; src.connect(meter); fx.gain.setTargetAtTime(.3, ac.currentTime, .08);
+        const src = ac.createBufferSource(), me = { src, done(v) { me.done = () => { }; if (now == me) { now = null; level(1.2); } ok(v); } }; now = me; src.buffer = b; src.connect(meter); fx.gain.setTargetAtTime(.3, ac.currentTime, .08); level(.25);
         const t0 = ac.currentTime; src.onended = () => { fx.gain.setTargetAtTime(1, ac.currentTime, .3); me.done(true); }; src.start();
         const loop = () => { if (now != me) return; tick?.(ac.currentTime - t0); requestAnimationFrame(loop); }; loop();
       });
     },
     hush,
     level() { if (!now) return 0; const d = new Uint8Array(meter.fftSize); meter.getByteTimeDomainData(d); let s = 0; for (const v of d) s += (v - 128) ** 2; return Math.sqrt(s / d.length) / 128; },
-    set(f, v) { fxOn = f; voOn = v; if (!v) hush(); },
+    music,
+    set(f, v, m) { fxOn = f; voOn = v; muOn = m; if (!v) hush(); music(); },
     get talking() { return !!now; },
   };
 })();

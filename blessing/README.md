@@ -8,8 +8,8 @@
 | `art.js` | 인물 40명, 카드 뒷면, 꼬마 양 그림(코드로 그린 SVG) |
 | `sky.js` | 불꽃놀이와 흩날리는 조각 |
 | `looks.js` | 배경 분위기 12가지의 색과 흩날리는 조각 |
-| `sound.js` | 효과음(코드로 합성)과 더빙 재생 |
-| `voice/` | 더빙 녹음. 카드는 `<id>.mp3`, 꼬마 양은 나머지. `times.js`는 축복의 글이 시작되는 때 |
+| `sound.js` | 효과음(코드로 합성)과 더빙·배경음악 재생 |
+| `voice/` | 더빙 녹음. 카드는 `<id>.mp3`, 꼬마 양은 나머지, 배경음악은 `music.mp3`. `times.js`는 축복의 글이 시작되는 때 |
 | `app.js` | 뽑기, 모으기, 이미지 저장, 편지 링크 |
 | `check.py` | 성경 본문 대조: `python3 check.py <bible-db>/data/krv/krv_bskorea.jsonl` ([crizin/bible-db](https://github.com/crizin/bible-db)) |
 
