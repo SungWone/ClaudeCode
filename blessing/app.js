@@ -142,7 +142,7 @@
   const form = () => ({ from: $('from').value.trim(), to: $('to').value.trim(), rel: +document.querySelector('[name=rel]:checked').value, wish: +document.querySelector('[name=wish]:checked').value, n });
   const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet((o.to || '고마운 분') + '께', lines(o), o.from ? o.from + ' 드림' : FROM); $('count').textContent = `${rels[o.rel]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); };
   const turn = d => { const all = LETTERS[rels[form().rel]].length; n = (n + d + all) % all; draft(); };
-  $('from').value = load('word-from', '') || FROM.replace(/ 드림$/, '');
+  $('from').value = load('word-from', '').replace(/^Moshua Choi$/, '') || FROM.replace(/ 드림$/, '');
   $('form').addEventListener('input', e => { if (e.target.id == 'link') return; if (e.target.name == 'rel') n = 0; draft(); });
   $('prev').onclick = () => turn(-1); $('fore').onclick = () => turn(1);
   const PREVIEW = 'https://claude.ai/artifact/2tEDiNbmoWizAbWA8fK14x'; // claude.ai 미리보기 주소. 다른 곳에 올리면 그곳 주소를 저절로 씁니다.
