@@ -11,7 +11,7 @@ h1,h2,strong,.gold,.white,.line,.tap,.chips span,#talk,.big{font-family:Jua,"Not
 .soft{font-size:15px}
 section{padding:36px max(16px,calc(50% - 560px));scroll-margin-top:0}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-#table :focus-visible,#send :focus-visible,#intro:focus-visible{outline-color:#fff}
+#table :focus-visible,#send :focus-visible,#intro :focus-visible{outline-color:#fff}
 
 #sky,#fire{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 #intro,#reveal{position:fixed;inset:0;z-index:10;width:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(3vh,24px);color:#fff;background:linear-gradient(var(--s0),var(--deep) 45%,var(--s1));cursor:pointer;transition:opacity .6s;font:inherit}
@@ -20,7 +20,8 @@ section{padding:36px max(16px,calc(50% - 560px));scroll-margin-top:0}
 .face{width:min(150px,22vh);aspect-ratio:1;border-radius:50%;background:#ffe3cf;border:6px solid var(--gold);box-shadow:0 0 0 14px #f2cf7340,0 0 70px #f2cf7380;overflow:hidden;display:grid;align-items:end}
 #intro strong,#reveal strong{font-size:min(21vw,12vh,104px);line-height:1.08;color:#ffe081;text-align:center;text-shadow:0 .035em #ea6a3e,0 .07em #c93a2c,0 .13em 14px #0007}
 .sign{font-size:38px;line-height:1.1;text-align:center;padding-inline:16px}
-.tap{background:#000a;border-radius:40px;padding:13px 30px;font-size:19px}
+.home{color:inherit;text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.14em;padding:.25em .1em;cursor:pointer}
+.tap{border:0;color:inherit;cursor:pointer;background:#000a;border-radius:40px;padding:13px 30px;font-size:19px}
 
 header{position:relative;text-align:center;color:#fff;padding:64px 16px 20px;background:repeating-linear-gradient(90deg,var(--awn) 0 48px,var(--awn2) 48px 96px) 50% 0;margin-bottom:24px}
 header::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;background:radial-gradient(circle at 24px 0,var(--awn) 23.5px,#0000 24px) calc(50% + 24px) 0/96px 24px,radial-gradient(circle at 24px 0,var(--awn2) 23.5px,#0000 24px) calc(50% - 24px) 0/96px 24px;filter:drop-shadow(0 3px 0 #0002)}

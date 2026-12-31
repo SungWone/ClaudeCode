@@ -1,6 +1,8 @@
 {
   const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  // 서명 속 4laws.life는 누르면 열리는 링크로 보여 준다
+  const link = s => esc(s).replace('4laws.life', '<a class="home" href="https://4laws.life" target="_blank" rel="noopener">4laws.life</a>');
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
   const rand = n => { const b = new Uint32Array(1), top = 4294967296 - 4294967296 % n; do crypto.getRandomValues(b); while (b[0] >= top); return b[0] % n; };
@@ -21,7 +23,7 @@
     } catch { return null; }
   };
   const lines = o => [...LETTERS[rels[o.rel]][o.n], WISHES[wishes[o.wish]]];
-  const sheet = (to, body, sign) => `<p>${esc(to)}</p>` + body.map(t => `<p>${esc(t)}</p>`).join('') + `<div class="gap"></div><p>${esc(sign)}</p>`;
+  const sheet = (to, body, sign) => `<p>${esc(to)}</p>` + body.map(t => `<p>${esc(t)}</p>`).join('') + `<div class="gap"></div><p>${link(sign)}</p>`;
   // 분위기 12가지 (looks.js)
   let look = load('word-look', 0); if (!LOOKS[look]) look = 0;
   const dress = i => {
@@ -32,12 +34,12 @@
   let mail, sign;
   const open = () => {
     mail = unpack(location.hash); sign = mail?.from ? mail.from + ' 드림' : FROM;
-    document.querySelector('.sign').textContent = (mail?.to ? mail.to + '께, ' : '') + sign;
+    document.querySelector('.sign').innerHTML = esc(mail?.to ? mail.to + '께, ' : '') + link(sign);
     if (LOOKS[mail?.mood]) dress(mail.mood);
     $('mail').innerHTML = mail ? sheet((mail.to || '고마운 분') + '께', lines(mail), sign) : sheet('고마운 분께', HELLO, FROM);
   };
 
-  const face = c => `<div><div class="no"><span>${c.t == 'o' ? '구약' : '신약'}</span><span>${CARDS.indexOf(c) + 1}</span><span>${YEAR}</span></div><div class="pic">${art(c.id)}</div><h3>${c.n}</h3><p class="k">${c.k}</p><blockquote>${c.v}</blockquote><cite>${c.r}</cite><p class="pen">${esc(sign)}</p></div>`;
+  const face = c => `<div><div class="no"><span>${c.t == 'o' ? '구약' : '신약'}</span><span>${CARDS.indexOf(c) + 1}</span><span>${YEAR}</span></div><div class="pic">${art(c.id)}</div><h3>${c.n}</h3><p class="k">${c.k}</p><blockquote>${c.v}</blockquote><cite>${c.r}</cite><p class="pen">${link(sign)}</p></div>`;
   // 꼬마 양: 더빙한 글과 말풍선이 같아야 합니다. 글을 바꾸면 voice/의 녹음도 다시 만드세요.
   const LINES = { pick: '심부름 왔어요! 한 장 골라 보세요!', more: '한 장 더 골라 볼까요?', got1: '축하해요! 귀한 말씀을 받았어요!', got2: '우와, 정말 좋은 말씀이에요!', poke1: '메에에, 간지러워요!', poke2: '하나님은 당신을 사랑하세요!', mix: '섞어 섞어! 자, 다시 골라 보세요!', send: '편지는 제가 잘 전해 드릴게요!' };
   const looks = (el, eye, m) => el.querySelectorAll('.lamb').forEach(q => { q.dataset.eye = eye; q.dataset.m = m; });
@@ -172,17 +174,18 @@
   $('done').onclick = () => $('moods').close();
   $('moods').onclick = e => { if (e.target == $('moods')) $('moods').close(); };
   // 모든 단추의 효과음. 저마다 소리가 있는 단추는 뺀다
-  const own = '#sound,#intro,#fan button,#any,#mix,#next,#lamb';
+  const own = '#sound,.tap,#fan button,#any,#mix,#next,#lamb';
   document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button') ? 'page' : 'tap')); }, true);
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });
   const page = document.querySelectorAll('header,main,footer');
-  const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = '화면을 누르면 불꽃이 터져요'; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); v.focus({ preventScroll: true }); };
+  const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = '화면을 누르면 불꽃이 터져요'; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
   const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
   // 첫 터치: 피날레와 새해 인사. 한 번 더 누르면 바로 들어간다
   let stage = 0;
   $('intro').onclick = async e => {
+    if (e.target.closest('a')) return;
     if (stage == 2) return; if (stage == 1 || calm) { stage = 2; return enter(); }
     stage = 1; document.querySelector('.tap').textContent = '새해 복 많이 받으세요!'; await snd.wake(); snd.load('hi', 'pick', 'more', 'draw');
     sky.burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 'glitter', 1.2); sky.finale(); $('intro').classList.add('party');
