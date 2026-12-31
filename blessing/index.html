@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>2027 말씀 카드 뽑기</title>
-<meta name="claude:search" content="새해 인사로 보내는 성경 말씀 카드 뽑기 웹앱. 부채처럼 펼친 카드에서 한 장을 고르면 성경 인물 그림과 개역한글 말씀, 축복의 글, 웨스트민스터 표준문서 요지가 나온다. 40장을 모으고, 이미지로 저장하고, 이름과 기도 제목을 담은 편지 링크를 만들어 보낸다. 짙은 청록과 금색, 꼬마 양이 안내한다. Bible verse card draw, New Year blessing greeting.">
+<meta name="claude:search" content="새해 인사로 보내는 성경 말씀 카드 뽑기 웹앱. 부채처럼 펼친 카드에서 한 장을 고르면 성경 인물 그림과 개역한글 말씀, 축복의 글, 웨스트민스터 표준문서 요지가 나온다. 40장을 모으고, 이미지로 저장하고, 이름과 기도 제목을 담은 편지 링크를 만들어 보낸다. 움직이는 꼬마 양이 목소리로 안내하고 말씀을 소리 내어 읽어 주며, 불꽃놀이 효과음과 12가지 배경 분위기를 고를 수 있다. Bible verse card draw, New Year blessing greeting.">
 <meta name="description" content="한 장을 뽑아 새해 말씀을 받아 보세요. 성경 인물 마흔 명과 축복의 말씀.">
 <meta property="og:title" content="새해 복 많이 받으세요! 말씀 카드가 도착했어요">
 <meta property="og:description" content="한 장을 뽑아 새해 말씀을 받아 보세요.">
@@ -15,11 +15,14 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fire" aria-hidden="true"></canvas>
+<div id="bar"><button id="mood" type="button" aria-haspopup="dialog"><i></i>분위기</button><button id="sound" type="button" aria-pressed="true">소리 켬</button></div>
+<dialog id="moods" aria-labelledby="moods-t"><h2 id="moods-t">배경 분위기</h2><p class="soft">열두 가지 가운데 하나를 골라 보세요</p><div id="looks"></div><button id="done" class="gold wide" type="button">이걸로 할게요</button></dialog>
 <button id="intro" type="button">
   <span class="face"></span>
-  <strong>새해<br>복 많이<br>받으세요!</strong>
+  <strong aria-label="새해 복 많이 받으세요!"></strong>
   <span class="sign pen"></span>
-  <span class="tap">화면을 누르면 시작해요</span>
+  <span class="tap">화면을 누르면 불꽃이 터져요</span>
 </button>
 <div id="reveal" hidden><span class="face"></span><strong>올해<br>당신의<br>말씀은…</strong></div>
 
@@ -27,13 +30,14 @@
 <main>
   <section id="hello">
     <p id="talk" aria-live="polite"></p>
-    <div id="lamb"></div>
+    <button id="lamb" type="button" aria-label="꼬마 양 쓰다듬기"></button>
   </section>
   <section id="table">
     <div id="deal"><div id="fan"></div><p class="soft">마음이 가는 카드를 한 장 눌러 보세요</p>
       <div class="row"><button id="any" class="gold" type="button">대신 골라 주세요</button><button id="mix" class="line" type="button">다시 섞기</button></div></div>
     <div id="result" hidden>
       <article id="card" tabindex="-1"></article>
+      <div class="row"><button id="hear" class="line" type="button">말씀 듣기</button></div>
       <p id="bless"></p>
       <dl id="more"></dl>
       <div class="row"><button id="share" class="gold" type="button">카드 나누기</button><button id="next" class="white" type="button">한 장 더</button></div>
@@ -66,11 +70,14 @@
   <p class="big">하나님을 영화롭게 하고<br>영원토록 즐거워하는 한 해</p>
   <p class="soft">웨스트민스터 소교리문답 1문에서</p>
   <button id="again" class="white" type="button">불꽃놀이 다시 보기</button>
-  <p class="fine">이 카드는 앞날을 점치는 도구가 아니라 말씀을 만나 묵상하도록 돕는 새해 인사입니다. 마음에 닿은 구절은 성경에서 앞뒤 문맥과 함께 읽어 보세요. 성경 본문은 성경전서 개역한글판(대한성서공회)이며, 교리 설명은 웨스트민스터 신앙고백과 대·소교리문답의 요지를 풀어 쓴 것으로 공식 번역문이 아닙니다. 대교리문답 109문을 존중해 예수님의 모습은 그리지 않았고, 인물 그림은 상상으로 그린 것입니다. 모은 카드는 이 기기에만 저장됩니다.</p>
+  <p class="fine">이 카드는 앞날을 점치는 도구가 아니라 말씀을 만나 묵상하도록 돕는 새해 인사입니다. 마음에 닿은 구절은 성경에서 앞뒤 문맥과 함께 읽어 보세요. 성경 본문은 성경전서 개역한글판(대한성서공회)이며, 교리 설명은 웨스트민스터 신앙고백과 대·소교리문답의 요지를 풀어 쓴 것으로 공식 번역문이 아닙니다. 대교리문답 109문을 존중해 예수님의 모습은 그리지 않았고, 인물 그림은 상상으로 그린 것입니다. 목소리는 AI(ElevenLabs)로 만든 더빙입니다. 모은 카드는 이 기기에만 저장됩니다.</p>
   <p class="pen">Moshua Choi 드림</p>
 </footer>
 <script src="cards.js"></script>
 <script src="art.js"></script>
+<script src="looks.js"></script>
+<script src="voice/times.js"></script>
+<script src="sound.js"></script>
 <script src="sky.js"></script>
 <script src="app.js"></script>
 </body>
