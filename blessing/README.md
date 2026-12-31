@@ -4,17 +4,18 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `cards.js` | 카드 40장의 글, 보내는 이름(`FROM`), 해(`YEAR`), 편지(`HELLO`, `LETTERS`), 기도 제목(`WISHES`) |
-| `art.js` | 인물 40명, 카드 뒷면, 꼬마 양 그림(코드로 그린 SVG) |
+| `cards.js` | 카드 52장의 글, 보내는 이름(`FROM`), 해(`YEAR`), 편지(`HELLO`, `LETTERS`), 기도 제목(`WISHES`) |
+| `art.js` | 인물 52명, 카드 뒷면, 꼬마 양 그림(코드로 그린 SVG) |
 | `sky.js` | 불꽃놀이와 흩날리는 조각 |
 | `looks.js` | 배경 분위기 12가지의 색과 흩날리는 조각 |
 | `sound.js` | 효과음(코드로 합성)과 더빙·배경음악 재생 |
 | `voice/` | 더빙 녹음. 카드는 `<id>.mp3`, 꼬마 양은 나머지, 배경음악은 `music.mp3`. `times.js`는 축복의 글이 시작되는 때 |
 | `app.js` | 뽑기, 모으기, 이미지 저장, 편지 링크 |
-| `check.py` | 성경 본문 대조: `python3 check.py <bible-db>/data/krv/krv_bskorea.jsonl` ([crizin/bible-db](https://github.com/crizin/bible-db)) |
+| `check.py` | 성경 본문 대조: `python3 check.py <bible-db>/data/krv/krv_bskorea.jsonl` ([crizin/bible-db](https://github.com/crizin/bible-db)). 창세기부터 차례로 담은 `ko_krv.json`도 쓸 수 있습니다 |
 
-- 40장을 다 뽑을 때까지 같은 카드가 다시 나오지 않습니다. 기록은 기기(localStorage)에만 저장됩니다.
+- 52장을 다 뽑을 때까지 같은 카드가 다시 나오지 않습니다. 기록은 기기(localStorage)에만 저장됩니다.
 - 편지 링크의 이름과 편지 번호는 주소의 `#` 뒤에 담겨 서버로 가지 않습니다. 암호화한 것은 아니므로 링크를 가진 사람은 읽을 수 있습니다. 이미 보낸 링크가 바뀌지 않도록 `LETTERS`와 `WISHES`는 순서를 바꾸지 말고 끝에 더하세요.
 - 브라우저 규칙에 따라 소리는 화면을 한 번 누른 뒤부터 납니다. 더빙은 ElevenLabs로 만든 AI 목소리이므로 카드의 말씀·축복 글(`cards.js`)이나 양의 대사(`app.js`의 `LINES`)를 고치면 녹음도 다시 만들어야 합니다.
 - 인물의 움직임은 `art.js`의 `ACT`(팔 동작, 몸짓)와 `style.css`의 '카드 속 움직임'에서 정합니다.
 - 성경 본문은 개역한글판입니다. 웨스트민스터 표준문서는 요지를 풀어 쓴 것이며 공식 번역문이 아닙니다.
+- 배포: 이 폴더에서 `vercel deploy --prod --yes` (Vercel 프로젝트 `happynewyear2027`, 주소 https://happynewyear2027.4laws.life). GitHub에 올려도 저절로 배포되지는 않습니다.
