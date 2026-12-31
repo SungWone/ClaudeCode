@@ -26,3 +26,4 @@ voice/tl/*.m4a
 voice/tl/f/*.m4a
 voice/iba/*.m4a
 voice/iba/f/*.m4a
+blessing/check.py
