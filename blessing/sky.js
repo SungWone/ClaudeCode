@@ -1,7 +1,7 @@
 // 불꽃놀이(#fire)와 흩날리는 조각(#sky). sky.play(초, 세기)로 켜고, 다 사라지면 스스로 멈춥니다.
 const sky = (() => {
   const cv = document.getElementById('sky'), x = cv.getContext('2d'), fv = document.getElementById('fire'), y = fv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const words = ['은혜', '평강', '소망', '사랑', '기쁨', '감사'];
+  let words = ['은혜', '평강', '소망', '사랑', '기쁨', '감사'];
   const hues = [[46, 100, 66], [12, 100, 62], [340, 95, 68], [165, 80, 62], [200, 95, 68], [280, 85, 74], [52, 100, 88]];
   let W, H, bits = [], sparks = [], rockets = [], until = 0, on = false, last = 0, next = 0, power = 1, flash = 0, jolt = () => { }, look = { bits: ['leaf', 'heart'] };
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2), q = Math.min(d, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); fv.width = W * q; fv.height = H * q; y.setTransform(q, 0, 0, q, 0, 0); y.lineCap = 'round'; };
@@ -20,7 +20,7 @@ const sky = (() => {
   const blast = (px, py, kind, s = 1) => { const k = kind || any(['peony', 'peony', 'ring', 'willow', 'heart', 'star', 'glitter']), z = s * Math.min(1.15, .55 + W / 1300) * R(.85, 1.15); shapes[k](px, py, any(hues), z); flash = Math.min(.15, flash + .07 * s); snd.play('boom', pan(px), Math.min(1, .55 + .4 * s * Math.random()), k == 'glitter' || k == 'willow'); if (s > .9) jolt(); };
   const rocket = (tx = R(W * .1, W * .9), ty = R(H * .1, H * .48), kind, s = 1) => { const T = R(.6, .95), px = tx + R(-50, 50); rockets.push({ x: px, y: H + 10, u: (tx - px) / T, v: (ty - H - 10) / T, t: T, T, tx, ty, kind, s }); if (Math.random() < .6) snd.play('rise', pan(tx), T); };
   const paint = {
-    coin(b) { x.scale(Math.max(.18, Math.abs(Math.cos(b.f))), 1); x.fillStyle = '#c48a24'; x.beginPath(); x.arc(0, 2, b.s, 0, 7); x.fill(); x.fillStyle = '#ffd966'; x.beginPath(); x.arc(0, 0, b.s, 0, 7); x.fill(); x.fillStyle = '#7a5210'; x.font = `${b.s * .78}px Jua,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.t, 0, 1); },
+    coin(b) { x.scale(Math.max(.18, Math.abs(Math.cos(b.f))), 1); x.fillStyle = '#c48a24'; x.beginPath(); x.arc(0, 2, b.s, 0, 7); x.fill(); x.fillStyle = '#ffd966'; x.beginPath(); x.arc(0, 0, b.s, 0, 7); x.fill(); x.fillStyle = '#7a5210'; x.font = `${b.s * (b.t.length > 2 ? 2.2 / b.t.length + .08 : .78)}px Jua,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.t, 0, 1); },
     leaf(b, c = '#8cc98a', d = '#4a8f5a') { x.rotate(b.a); x.fillStyle = c; x.beginPath(); x.ellipse(0, 0, b.s, b.s * .38, 0, 0, 7); x.fill(); x.strokeStyle = d; x.lineWidth = 2; x.beginPath(); x.moveTo(-b.s * 1.3, 0); x.lineTo(b.s * .8, 0); x.stroke(); },
     fall(b) { paint.leaf(b, ['#e8803a', '#d9502f', '#f0b13e'][b.n], '#8a3a1c'); },
     heart(b) { x.rotate(b.a); x.fillStyle = '#e8563f'; const s = b.s * .8; x.beginPath(); x.moveTo(0, s); x.bezierCurveTo(-s * 1.9, -s * .2, -s * .8, -s * 1.3, 0, -s * .4); x.bezierCurveTo(s * .8, -s * 1.3, s * 1.9, -s * .2, 0, s); x.fill(); },
@@ -54,6 +54,6 @@ const sky = (() => {
     burst(px, py, kind, s) { if (calm) return; blast(px, py, kind, s); go(); },
     // 큰 피날레: 하트와 별을 섞어 연달아 터뜨린다
     finale() { if (calm) return; [['heart', .5, .3, 0], ['peony', .2, .22, 120], ['peony', .8, .22, 240], ['willow', .5, .16, 620], ['ring', .25, .4, 900], ['ring', .75, .4, 1020], ['glitter', .5, .3, 1400], ['star', .22, .2, 1750], ['star', .78, .2, 1850], ['willow', .5, .24, 2300], ['peony', .3, .34, 2380], ['peony', .7, .34, 2460]].forEach(([k, a, b, t]) => setTimeout(() => rocket(W * a, H * b, k, 1.25), t)); go(); },
-    stop() { until = 0; }, look(o) { look = o; }, onjolt(f) { jolt = f; },
+    stop() { until = 0; }, look(o) { look = o; }, words(a) { words = a; bits.forEach(b => b.t = any(a)); }, onjolt(f) { jolt = f; },
   };
 })();

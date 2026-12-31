@@ -8,8 +8,28 @@
   const rand = n => { const b = new Uint32Array(1), top = 4294967296 - 4294967296 % n; do crypto.getRandomValues(b); while (b[0] >= top); return b[0] % n; };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const rels = Object.keys(LETTERS), wishes = Object.keys(WISHES);
+  const rels = Object.keys(LETTERS), wishes = Object.keys(WISHES); // 링크의 번호는 이 순서다
   const ids = new Set(CARDS.map(c => c.id));
+  // 언어: 주소의 ?lang= → 전에 고른 언어 → 받은 편지(한국어) → 기기 언어. 영어 글은 en.js에 있다
+  const KO = {
+    FROM, HELLO, LINES: { hi: '새해 복 많이 받으세요!', draw: '올해 당신의 말씀은…', pick: '심부름 왔어요! 한 장 골라 보세요!', more: '한 장 더 골라 볼까요?', got1: '축하해요! 귀한 말씀을 받았어요!', got2: '우와, 정말 좋은 말씀이에요!', poke1: '메에에, 간지러워요!', poke2: '하나님은 당신을 사랑하세요!', mix: '섞어 섞어! 자, 다시 골라 보세요!', send: '편지는 제가 잘 전해 드릴게요!' },
+    CARDS: Object.fromEntries(CARDS.map(c => [c.id, c])), LETTERS: Object.entries(LETTERS), WISHES: Object.entries(WISHES), LOOKS: LOOKS.map(o => o.n), COINS: ['은혜', '평강', '소망', '사랑', '기쁨', '감사'],
+    PAGE: Object.fromEntries([...document.querySelectorAll('[data-t]')].map(q => [q.dataset.t, q.innerHTML])),
+    UI: {
+      fromPh: '예: Moshua 집사', toPh: '예: 김집사님', lamb: '꼬마 양 쓰다듬기', prev: '이전 편지', fore: '다음 편지',
+      tap: '화면을 누르면 불꽃이 터져요', party: '새해 복 많이 받으세요!', intro: ['새해', '복 많이', '받으세요!'],
+      musicOn: '음악 켬', musicOff: '음악 끔', soundOn: '소리 켬', soundOff: '소리 끔', hear: '말씀 듣기', stop: '그만 듣기',
+      ot: '구약', nt: '신약', bible: '개역한글',
+      fail: '지금은 할 수 없어요. 잠시 뒤 다시 눌러 주세요.', copied: '말씀을 복사했어요. 대화창에 붙여 넣어 나눠 보세요.', noShare: '이 브라우저에서는 나눌 수 없어요. 이미지 저장을 써 보세요.', saved: '카드 이미지를 저장했어요.',
+      linkCopied: '링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.', linkHold: '링크를 길게 눌러 복사해 주세요.', unseen: '아직 뽑지 않은 카드',
+      sign: a => a + ' 드림', dear: a => (a || '고마운 분') + '께', forYou: a => a + ', ', draw: i => i + '번째 카드 뽑기', got: a => a + ' 카드를 받았어요!',
+      story: a => a + '의 이야기', wcs: a => '웨스트민스터 ' + a, count: (a, b) => `${a}장 중 ${b}장 모았어요`, view: a => a + ' 카드 보기', file: a => `말씀카드-${a}.png`,
+    },
+  };
+  const asked = new URLSearchParams(location.search).get('lang'), known = { ko: KO, en: EN };
+  let lang = [asked, load('word-lang', '')].find(l => Object.hasOwn(known, l)) || (/^#m-/.test(location.hash) || (navigator.languages || [navigator.language]).some(l => /^ko/i.test(l)) ? 'ko' : 'en');
+  let L = known[lang], U = L.UI;
+  const tr = c => L.CARDS[c.id], voice = n => lang == 'en' ? 'en/' + n : n;
   let got = load('word-got', []).filter(i => ids.has(i)), round = load('word-round', []).filter(i => ids.has(i)), now = null, hand = [], busy = false, read = 0;
 
   // 링크: #m-(16진수). 이름과 편지 번호만 담고 서버에는 보내지 않습니다.
@@ -22,7 +42,7 @@
       return { from: String(from).slice(0, 20), to: String(to).slice(0, 20), rel, n, wish, mood };
     } catch { return null; }
   };
-  const lines = o => [...LETTERS[rels[o.rel]][o.n], WISHES[wishes[o.wish]]];
+  const lines = o => [...L.LETTERS[o.rel][1][o.n], L.WISHES[o.wish][1]];
   const sheet = (to, body, sign) => `<p>${esc(to)}</p>` + body.map(t => `<p>${esc(t)}</p>`).join('') + `<div class="gap"></div><p>${link(sign)}</p>`;
   // 분위기 12가지 (looks.js)
   let look = load('word-look', 0); if (!LOOKS[look]) look = 0;
@@ -33,54 +53,59 @@
   };
   let mail, sign;
   const open = () => {
-    mail = unpack(location.hash); sign = mail?.from ? mail.from + ' 드림' : FROM;
-    document.querySelector('.sign').innerHTML = esc(mail?.to ? mail.to + '께, ' : '') + link(sign);
+    mail = unpack(location.hash); sign = mail?.from ? U.sign(mail.from) : L.FROM;
+    document.querySelector('.sign').innerHTML = esc(mail?.to ? (lang == 'en' ? U.forYou(mail.to) : U.dear(mail.to) + ', ') : '') + link(sign);
     if (LOOKS[mail?.mood]) dress(mail.mood);
-    $('mail').innerHTML = mail ? sheet((mail.to || '고마운 분') + '께', lines(mail), sign) : sheet('고마운 분께', HELLO, FROM);
+    $('mail').innerHTML = mail ? sheet(U.dear(mail.to), lines(mail), sign) : sheet(U.dear(), L.HELLO, L.FROM);
   };
 
-  const face = c => `<div><div class="no"><span>${c.t == 'o' ? '구약' : '신약'}</span><span>${CARDS.indexOf(c) + 1}</span><span>${YEAR}</span></div><div class="pic">${art(c.id)}</div><h3>${c.n}</h3><p class="k">${c.k}</p><blockquote>${c.v}</blockquote><cite>${c.r}</cite><p class="pen">${link(sign)}</p></div>`;
-  // 꼬마 양: 더빙한 글과 말풍선이 같아야 합니다. 글을 바꾸면 voice/의 녹음도 다시 만드세요.
-  const LINES = { pick: '심부름 왔어요! 한 장 골라 보세요!', more: '한 장 더 골라 볼까요?', got1: '축하해요! 귀한 말씀을 받았어요!', got2: '우와, 정말 좋은 말씀이에요!', poke1: '메에에, 간지러워요!', poke2: '하나님은 당신을 사랑하세요!', mix: '섞어 섞어! 자, 다시 골라 보세요!', send: '편지는 제가 잘 전해 드릴게요!' };
+  const face = c => `<div><div class="no"><span>${c.t == 'o' ? U.ot : U.nt}</span><span>${CARDS.indexOf(c) + 1}</span><span>${YEAR}</span></div><div class="pic">${art(c.id)}</div><h3>${tr(c).n}</h3><p class="k">${tr(c).k}</p><blockquote>${tr(c).v}</blockquote><cite>${tr(c).r}</cite><p class="pen">${link(sign)}</p></div>`;
+  // 꼬마 양: 더빙한 글과 말풍선이 같아야 합니다. 글(KO.LINES, en.js의 LINES)을 바꾸면 voice/의 녹음도 다시 만드세요.
   const looks = (el, eye, m) => el.querySelectorAll('.lamb').forEach(q => { q.dataset.eye = eye; q.dataset.m = m; });
   let mouth = 0;
   const speak = async (el, key) => { // 소리 크기에 맞춰 입을 움직인다
     const id = ++mouth; let last = 0; looks(el, 'happy', 2);
-    const ok = await snd.say(key, t => { if (id != mouth || t - last < .07) return; last = t; const v = snd.level(); looks(el, 'happy', v > .16 ? 2 : v > .035 ? 1 : 0); });
+    const ok = await snd.say(voice(key), t => { if (id != mouth || t - last < .07) return; last = t; const v = snd.level(); looks(el, 'happy', v > .16 ? 2 : v > .035 ? 1 : 0); });
     if (id == mouth) looks(el, 'happy', 2);
     return ok;
   };
-  const say = (key, voice = true) => { $('talk').textContent = LINES[key]; const el = $('lamb'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); if (voice) return speak(el, key); looks(el, 'happy', 2); };
+  let talk = () => ''; // 말풍선의 글. 언어를 바꾸면 다시 부른다
+  const tellTalk = f => { talk = f; $('talk').textContent = f(); };
+  const say = (key, aloud = true) => { tellTalk(() => L.LINES[key]); const el = $('lamb'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); if (aloud) return speak(el, key); looks(el, 'happy', 2); };
   setInterval(() => { if (snd.talking || document.hidden || calm) return; const [eye, m] = [['open', 0], ['open', 2], ['happy', 0], ['happy', 2], ['wink', 2]][rand(5)]; document.querySelectorAll('.face,#lamb').forEach(q => looks(q, eye, m)); }, 1700);
-  const deal = (key, voice) => {
+  const deal = (key, aloud) => {
     snd.hush();
     let left = CARDS.map(c => c.id).filter(i => !round.includes(i));
     if (!left.length) { round = []; keep('word-round', round); left = CARDS.map(c => c.id); }
     hand = shuffle(left).slice(0, 7);
     const mid = (hand.length - 1) / 2;
-    $('fan').innerHTML = hand.map((_, i) => `<button type="button" data-i="${i}" style="--i:${i - mid};--n:${i}" aria-label="${i + 1}번째 카드 뽑기">${art.back()}</button>`).join('');
+    $('fan').innerHTML = hand.map((_, i) => `<button type="button" data-i="${i}" style="--i:${i - mid};--n:${i}" aria-label="${U.draw(i + 1)}">${art.back()}</button>`).join('');
     $('result').hidden = true; $('deal').hidden = false; $('note').textContent = '';
-    say(key || (got.length ? 'more' : 'pick'), voice);
+    say(key || (got.length ? 'more' : 'pick'), aloud);
   };
   // 말씀 더빙: 구절과 축복의 글을 읽는 동안 그 글이 밝아진다
+  let reading = false;
   const hear = async c => {
     const id = ++read, q = $('card').querySelector('blockquote'), b = $('bless');
-    $('hear').textContent = '그만 듣기';
-    const ok = await snd.say(c.id, t => { const second = t >= BLESS_AT[c.id] - .1; q.classList.toggle('on', !second); b.classList.toggle('on', second); });
-    q.classList.remove('on'); if (id == read) { b.classList.remove('on'); $('hear').textContent = '말씀 듣기'; }
+    reading = true; $('hear').textContent = U.stop;
+    const at = (lang == 'en' ? BLESS_AT_EN : BLESS_AT)[c.id], ok = await snd.say(voice(c.id), t => { const second = t >= at - .1; q.classList.toggle('on', !second); b.classList.toggle('on', second); });
+    q.classList.remove('on'); if (id == read) { b.classList.remove('on'); reading = false; $('hear').textContent = U.hear; }
     return ok;
+  };
+  const fill = c => {
+    const w = tr(c); $('card').innerHTML = face(c);
+    $('card').setAttribute('aria-label', `${w.n}, ${w.r}`);
+    $('bless').textContent = (mail?.to ? (lang == 'en' ? mail.to + ': ' : U.forYou(mail.to)) : '') + w.b;
+    $('more').innerHTML = `<div><dt>${U.story(w.n)}</dt><dd>${w.s}</dd></div><div><dt>${U.wcs(w.d[0])}</dt><dd>${w.d[1]}</dd></div>`;
   };
   const show = c => {
     snd.hush(); now = c; $('deal').hidden = true; $('result').hidden = false; $('note').textContent = '';
-    const el = $('card'); el.className = 'card'; el.innerHTML = face(c); void el.offsetWidth; el.classList.add('in');
-    el.setAttribute('aria-label', `${c.n}, ${c.r}`);
-    $('bless').textContent = (mail?.to ? mail.to + ', ' : '') + c.b;
-    $('more').innerHTML = `<div><dt>${c.n}의 이야기</dt><dd>${c.s}</dd></div><div><dt>웨스트민스터 ${c.d[0]}</dt><dd>${c.d[1]}</dd></div>`;
-    $('talk').textContent = `${c.n} 카드를 받았어요!`; looks($('lamb'), 'happy', 2);
+    const el = $('card'); el.className = 'card'; fill(c); void el.offsetWidth; el.classList.add('in');
+    tellTalk(() => U.got(tr(c).n)); looks($('lamb'), 'happy', 2);
   };
   const album = () => {
-    $('got').textContent = `${CARDS.length}장 중 ${got.length}장 모았어요`;
-    $('grid').innerHTML = CARDS.map(c => got.includes(c.id) ? `<button type="button" data-id="${c.id}" aria-label="${c.n} 카드 보기">${art(c.id)}<b>${c.n}</b></button>` : `<div class="no" role="img" aria-label="아직 뽑지 않은 카드">${art.back()}</div>`).join('');
+    $('got').textContent = U.count(CARDS.length, got.length);
+    $('grid').innerHTML = CARDS.map(c => got.includes(c.id) ? `<button type="button" data-id="${c.id}" aria-label="${U.view(tr(c).n)}">${art(c.id)}<b>${tr(c).n.replace('The ', '')}</b></button>` : `<div class="no" role="img" aria-label="${U.unseen}">${art.back()}</div>`).join('');
   };
   const toCard = () => { $('table').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('card').focus({ preventScroll: true }); };
   const pick = async i => {
@@ -88,7 +113,7 @@
     const c = CARDS.find(q => q.id == hand[i]), v = $('reveal');
     round.push(c.id); keep('word-round', round);
     if (!got.includes(c.id)) { got.push(c.id); keep('word-got', got); }
-    snd.load(c.id); snd.play('whoosh');
+    snd.load(voice(c.id)); snd.play('whoosh');
     if (!calm) { v.hidden = false; v.classList.remove('off'); sky.play(2, 1.4); await Promise.race([Promise.all([wait(1700), speak(v, 'draw')]), wait(3600)]); v.classList.add('off'); }
     show(c); album(); toCard(); snd.play('chime');
     if (!calm) { [[.18, .3], [.82, .34], [.5, .16]].forEach(([a, b], k) => setTimeout(() => sky.burst(innerWidth * a, innerHeight * b, ['heart', 'star', 'glitter'][k], .8), 250 + k * 260)); await wait(900); v.hidden = true; }
@@ -97,7 +122,8 @@
   };
 
   // 카드 이미지 (1080×1740)
-  const picture = async c => {
+  const picture = async o => {
+    const c = { ...o, ...tr(o) };
     const W = 1080, H = 1740, cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d');
     await Promise.all([['700 50px "Gowun Batang"', c.v + c.n + c.r + c.k], ['60px "Nanum Pen Script"', sign]].map(([f, t]) => document.fonts.load(f, t).catch(() => { })));
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(c.id)); await img.decode();
@@ -108,7 +134,7 @@
     x.save(); box(120, 150, 840, 900, 22); x.clip(); x.drawImage(img, 0, 9, 300, 321.43, 120, 150, 840, 900); x.restore();
     x.strokeStyle = '#b98a2c'; x.lineWidth = 9; box(120, 150, 840, 900, 22); x.stroke();
     x.fillStyle = '#33240f'; x.textBaseline = 'middle'; x.font = '34px "Gowun Batang",serif';
-    x.textAlign = 'left'; x.fillText(c.t == 'o' ? '구약' : '신약', 124, 110); x.textAlign = 'right'; x.fillText(YEAR, 956, 110); x.textAlign = 'center'; x.fillText(CARDS.indexOf(c) + 1, 540, 110);
+    x.textAlign = 'left'; x.fillText(c.t == 'o' ? U.ot : U.nt, 124, 110); x.textAlign = 'right'; x.fillText(YEAR, 956, 110); x.textAlign = 'center'; x.fillText(CARDS.indexOf(o) + 1, 540, 110);
     x.font = '700 72px "Gowun Batang",serif'; x.fillText(c.n, 540, 1122);
     x.font = '34px "Gowun Batang",serif'; x.fillStyle = '#74571f'; x.fillText(c.k, 540, 1184);
     let s = 52, rows;
@@ -118,43 +144,43 @@
       if (rows.length * s * 1.45 <= 300 || s < 30) break;
     }
     x.fillStyle = '#33240f'; const top = 1376 - (rows.length - 1) * s * .725; rows.forEach((t, i) => x.fillText(t, 540, top + i * s * 1.45));
-    x.fillStyle = '#a13a28'; x.font = '700 36px "Gowun Batang",serif'; x.fillText(c.r + ' (개역한글)', 540, 1565);
+    x.fillStyle = '#a13a28'; x.font = '700 36px "Gowun Batang",serif'; x.fillText(`${c.r} (${U.bible})`, 540, 1565);
     x.fillStyle = '#155452'; x.font = '58px "Nanum Pen Script",cursive'; x.fillText(sign, 540, 1630);
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
   };
-  const words = c => `${c.n} · ${c.r}\n“${c.v}”\n\n${c.b}\n${sign}`;
+  const words = o => { const c = tr(o); return `${c.n} · ${c.r}\n“${c.v}”\n\n${c.b}\n${sign}`; };
   const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
-  const guard = (id, f) => $(id).onclick = async () => { const b = $(id); if (b.disabled) return; b.disabled = true; try { await f(); } catch (e) { if (e?.name != 'AbortError') $('note').textContent = '지금은 할 수 없어요. 잠시 뒤 다시 눌러 주세요.'; } finally { b.disabled = false; } };
+  const guard = (id, f) => $(id).onclick = async () => { const b = $(id); if (b.disabled) return; b.disabled = true; try { await f(); } catch (e) { if (e?.name != 'AbortError') $('note').textContent = U.fail; } finally { b.disabled = false; } };
   guard('share', async () => {
-    const file = new File([await picture(now)], `말씀카드-${now.n}.png`, { type: 'image/png' }), data = { files: [file], text: words(now) };
+    const file = new File([await picture(now)], U.file(tr(now).n), { type: 'image/png' }), data = { files: [file], text: words(now) };
     if (navigator.canShare?.(data)) try { await navigator.share(data); return; } catch (e) { if (e.name == 'AbortError') return; }
-    $('note').textContent = await copy(words(now)) ? '말씀을 복사했어요. 대화창에 붙여 넣어 나눠 보세요.' : '이 브라우저에서는 나눌 수 없어요. 이미지 저장을 써 보세요.';
+    $('note').textContent = await copy(words(now)) ? U.copied : U.noShare;
   });
   guard('save', async () => {
-    const data = await picture(now), filename = `말씀카드-${now.n}.png`;
+    const data = await picture(now), filename = U.file(tr(now).n);
     if (window.claude?.use) { const d = await Promise.race([claude.use('downloads'), wait(4000)]); if (!d) throw 0; await d.save({ filename, data }); }
     else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); }
-    $('note').textContent = '카드 이미지를 저장했어요.';
+    $('note').textContent = U.saved;
   });
 
   // 보내기
   const pickOf = (id, list, on) => $(id).innerHTML = list.map((t, i) => `<label><input type="radio" name="${id}" id="${id}-${i}" value="${i}" ${i == on ? 'checked' : ''}><span>${t}</span></label>`).join('');
-  pickOf('rel', rels, 0); pickOf('wish', wishes, 7);
+  const chips = (a, b) => { pickOf('rel', L.LETTERS.map(q => q[0]), a); pickOf('wish', L.WISHES.map(q => q[0]), b); }; chips(0, 7);
   let n = 0;
   const form = () => ({ from: $('from').value.trim(), to: $('to').value.trim(), rel: +document.querySelector('[name=rel]:checked').value, wish: +document.querySelector('[name=wish]:checked').value, n });
-  const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet((o.to || '고마운 분') + '께', lines(o), o.from ? o.from + ' 드림' : FROM); $('count').textContent = `${rels[o.rel]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); };
+  const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet(U.dear(o.to), lines(o), o.from ? U.sign(o.from) : L.FROM); $('count').textContent = `${L.LETTERS[o.rel][0]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); };
   const turn = d => { const all = LETTERS[rels[form().rel]].length; n = (n + d + all) % all; draft(); };
   $('from').value = load('word-from', '').replace(/^(Moshua Choi|4laws\.life)$/, ''); // 예전에 저절로 채워진 이름은 지운다
   $('form').addEventListener('input', e => { if (e.target.id == 'link') return; if (e.target.name == 'rel') n = 0; draft(); });
   $('prev').onclick = () => turn(-1); $('fore').onclick = () => turn(1);
   const SITE = 'https://happynewyear2027.4laws.life/'; // 편지 링크는 어디서 만들든 이 주소로 시작한다
-  $('form').onsubmit = e => { e.preventDefault(); $('link').value = SITE + pack(form()); $('made').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = LINES.send; speak($('lamb'), 'send'); };
-  $('copy').onclick = async () => { $('sent').textContent = await copy($('link').value) ? '링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.' : '링크를 길게 눌러 복사해 주세요.'; };
+  $('form').onsubmit = e => { e.preventDefault(); $('link').value = SITE + (lang == 'en' ? 'en/' : '') + pack(form()); $('made').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = L.LINES.send; speak($('lamb'), 'send'); };
+  $('copy').onclick = async () => { $('sent').textContent = await copy($('link').value) ? U.linkCopied : U.linkHold; };
 
   $('fan').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
   $('any').onclick = () => pick(rand(hand.length));
   $('mix').onclick = () => { snd.play('shuffle'); deal('mix'); };
-  $('hear').onclick = () => { if ($('hear').textContent == '그만 듣기') return snd.hush(); if (!soundOn) flip(); hear(now); };
+  $('hear').onclick = () => { if (reading) return snd.hush(); if (!soundOn) flip(); hear(now); };
   $('next').onclick = () => { snd.play('shuffle'); deal('more'); $('hello').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
   $('grid').onclick = e => { const b = e.target.closest('button'); if (b && !busy) { const c = CARDS.find(c => c.id == b.dataset.id); show(c); toCard(); hear(c); } };
   let pokes = 0;
@@ -164,39 +190,57 @@
   // 소리와 분위기
   let soundOn = load('word-sound', true);
   let musicOn = load('word-music', true);
-  const tell = () => { $('music').textContent = musicOn ? '음악 켬' : '음악 끔'; $('music').setAttribute('aria-pressed', musicOn); $('sound').textContent = soundOn ? '소리 켬' : '소리 끔'; $('sound').setAttribute('aria-pressed', soundOn); snd.set(soundOn, soundOn, musicOn); };
+  const tell = () => { $('music').textContent = musicOn ? U.musicOn : U.musicOff; $('music').setAttribute('aria-pressed', musicOn); $('sound').textContent = soundOn ? U.soundOn : U.soundOff; $('sound').setAttribute('aria-pressed', soundOn); snd.set(soundOn, soundOn, musicOn); };
   const flip = () => { soundOn = !soundOn; keep('word-sound', soundOn); tell(); };
   $('music').onclick = () => { musicOn = !musicOn; keep('word-music', musicOn); tell(); };
   $('sound').onclick = () => { flip(); snd.play('tap'); }; tell();
-  $('looks').innerHTML = LOOKS.map((o, i) => `<label><input type="radio" name="look" id="look-${i}" value="${i}"><span><i style="background:linear-gradient(${o.sky[0]},${o.deep} 45%,${o.sky[1]})"><u style="background:${o.gold}"></u><s style="background:${o.awn}"></s><s style="background:${o.bg}"></s></i>${o.n}</span></label>`).join('');
+  $('looks').innerHTML = LOOKS.map((o, i) => `<label><input type="radio" name="look" id="look-${i}" value="${i}"><span><i style="background:linear-gradient(${o.sky[0]},${o.deep} 45%,${o.sky[1]})"><u style="background:${o.gold}"></u><s style="background:${o.awn}"></s><s style="background:${o.bg}"></s></i><b>${L.LOOKS[i]}</b></span></label>`).join('');
   $('looks').onchange = e => { dress(+e.target.value); keep('word-look', look); $('made').hidden = true; sky.play(1.6, 1.5); };
   $('mood').onclick = () => $('moods').showModal();
   $('done').onclick = () => $('moods').close();
   $('moods').onclick = e => { if (e.target == $('moods')) $('moods').close(); };
   // 모든 단추의 효과음. 저마다 소리가 있는 단추는 뺀다
-  const own = '#sound,.tap,#fan button,#any,#mix,#next,#lamb';
+  const own = '#sound,#lang button,.tap,#fan button,#any,#mix,#next,#lamb';
   document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button') ? 'page' : 'tap')); }, true);
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });
   const page = document.querySelectorAll('header,main,footer');
-  const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = '화면을 누르면 불꽃이 터져요'; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
+  const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = U.tap; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
   const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
   // 첫 터치: 피날레와 새해 인사. 한 번 더 누르면 바로 들어간다
   let stage = 0;
   $('intro').onclick = async e => {
     if (e.target.closest('a')) return;
     if (stage == 2) return; if (stage == 1 || calm) { stage = 2; return enter(); }
-    stage = 1; document.querySelector('.tap').textContent = '새해 복 많이 받으세요!'; await snd.wake(); snd.load('hi', 'pick', 'more', 'draw');
+    stage = 1; document.querySelector('.tap').textContent = U.party; await snd.wake(); snd.load(...['hi', 'pick', 'more', 'draw'].map(voice));
     sky.burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 'glitter', 1.2); sky.finale(); $('intro').classList.add('party');
     wait(500).then(() => stage == 1 && speak($('intro'), 'hi')); await wait(3900); if (stage == 1) { stage = 2; enter(); }
   };
   sky.onjolt(() => { if ($('intro').hidden) return; const s = document.querySelector('#intro strong'); s.classList.remove('jolt'); void s.offsetWidth; s.classList.add('jolt'); });
-  $('again').onclick = () => { snd.hush(); intro(); };
   addEventListener('hashchange', () => { open(); if (now && !$('result').hidden) show(now); if (mail) intro(); });
   document.querySelectorAll('.face').forEach(q => q.innerHTML = art.lamb(1));
   $('lamb').innerHTML = art.lamb(1);
-  let li = 0; document.querySelector('#intro strong').innerHTML = ['새해', '복 많이', '받으세요!'].map(t => `<span class="ln">${[...t].map(q => q == ' ' ? ' ' : `<span style="--n:${li++}">${q}</span>`).join('')}</span>`).join('');
   document.querySelector('.stamp span').innerHTML = art.lamb(0);
-  dress(look); open(); deal('', false); album(); draft(); intro();
+  // 언어 바꾸기: 새로 고치지 않고 보이는 글만 바꾼다. 뽑은 카드와 적던 이름은 그대로 남는다
+  const tongue = l => {
+    lang = l; L = known[l]; U = L.UI; document.documentElement.lang = l;
+    document.querySelectorAll('[data-t]').forEach(q => q.innerHTML = L.PAGE[q.dataset.t]);
+    document.querySelectorAll('#lang button').forEach(q => q.setAttribute('aria-pressed', q.dataset.l == l));
+    $('from').placeholder = U.fromPh; $('to').placeholder = U.toPh;
+    for (const i of ['lamb', 'prev', 'fore']) $(i).setAttribute('aria-label', U[i]);
+    const s = document.querySelector('#intro strong'); let li = 0; s.setAttribute('aria-label', U.party);
+    s.innerHTML = U.intro.map(t => `<span class="ln">${[...t].map(q => q == ' ' ? ' ' : `<span style="--n:${li++}">${q}</span>`).join('')}</span>`).join('');
+    document.querySelector('.tap').textContent = stage ? U.party : U.tap;
+    LOOKS.forEach((_, i) => document.querySelector(`#look-${i}+span b`).textContent = L.LOOKS[i]);
+    document.querySelectorAll('#fan button').forEach((q, i) => q.setAttribute('aria-label', U.draw(i + 1)));
+    sky.words(L.COINS); $('hear').textContent = U.hear; $('note').textContent = ''; $('talk').textContent = talk();
+    const o = form(); chips(o.rel, o.wish); tell(); open(); if (now) { $('card').className = 'card'; fill(now); } album(); draft();
+  };
+  $('lang').onclick = e => {
+    const l = e.target.closest('button')?.dataset.l; if (!l || l == lang) return;
+    snd.hush(); keep('word-lang', l); tongue(l); snd.wake().then(() => snd.play('tap'));
+    if (asked) try { const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u); } catch { }
+  };
+  dress(look); open(); deal('', false); tongue(lang); intro();
 }
