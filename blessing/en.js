@@ -335,7 +335,7 @@ const EN = {
     sendT: 'Send a Verse Card', sendS: 'Add a name, choose a letter, and the little lamb will deliver it',
     from: 'From', to: 'To <small>(optional)</small>', rel: 'Who is it for?', wish: 'What shall we pray for?',
     make: 'Create letter link', link: 'Send this link and they can read your letter and draw a card', copy: 'Copy link',
-    albumT: 'My Verse Cards', big: 'A year to glorify God<br>and enjoy him forever', wsc: 'From the Westminster Shorter Catechism, Q. 1', laws: 'Four Spiritual Laws', drawer: 'My Father’s Drawer',
+    albumT: 'My Verse Cards', big: 'A year to glorify God<br>and enjoy him forever', wsc: 'From the Westminster Shorter Catechism, Q. 1', laws: 'Four Spiritual Laws', drawer: 'My Father’s Drawer', credit: 'Concept &amp; Production: Moshua Choi',
     fine: 'These cards are not fortune-telling. They are a New Year’s greeting to help you meet God’s word and reflect on it. When a verse speaks to you, please read it in its setting in the Bible. Scripture quotations are from the World English Bible, which is in the public domain; many are part of a verse. The Westminster notes summarize the Confession of Faith and the Larger and Shorter Catechisms and are not the official text. Out of respect for Larger Catechism Q. 109, Jesus is not pictured, and the pictures of Bible figures are imaginary. The voices and music were made with AI. The cards you collect are saved only on this device.',
     sign: 'With love, <a class="home" href="https://4laws.life" target="_blank" rel="noopener">4laws.life</a>',
   },
