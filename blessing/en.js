@@ -329,7 +329,7 @@ const EN = {
   PAGE: {
     title: 'Draw a Bible Verse for 2027',
     mood: '<i></i>Theme', moodT: 'Background theme', moodS: 'Choose one of thirteen', done: 'Use this one',
-    reveal: 'Your<br>word for<br>this year…', lead: 'Delivered by a little lamb', h1: 'New Year<br>Verse <br>Cards', flip: 'Turn the card', spread: 'Choose my own',
+    reveal: 'Your<br>word for<br>this year…', lead: 'Delivered by a little lamb', h1: 'Verse <br>Cards', flip: 'Turn the card', spread: 'Choose my own',
     choose: 'Tap the card your heart is drawn to', any: 'Pick one for me', mix: 'Shuffle',
     share: 'Share card', next: 'Draw another', save: 'Save image', read: 'Read the letter', bless: 'Send a blessing',
     sendT: 'Send a Verse Card', sendS: 'Add a name, choose a letter, and the little lamb will deliver it',
@@ -337,10 +337,12 @@ const EN = {
     make: 'Create letter link', link: 'Send this link and they can read your letter and draw a card', copy: 'Copy link',
     albumT: 'My Verse Cards', big: 'A year to glorify God<br>and enjoy him forever', wsc: 'From the Westminster Shorter Catechism, Q. 1', laws: 'Four Spiritual Laws', drawer: 'My Father’s Drawer', apk: 'Get the Android app', credit: 'Concept &amp; Production: Moshua Choi',
     fine: 'These cards are not fortune-telling. They are a New Year’s greeting to help you meet God’s word and reflect on it. When a verse speaks to you, please read it in its setting in the Bible. Scripture quotations are from the World English Bible, which is in the public domain; many are part of a verse. The Westminster notes summarize the Confession of Faith and the Larger and Shorter Catechisms and are not the official text. Out of respect for Larger Catechism Q. 109, Jesus is not pictured, and the pictures of Bible figures are imaginary. The voices and music were made with AI. The cards you collect are saved only on this device.',
+    giftS: 'Point a phone camera here and this verse card will open', giftGo: 'Send the link', close: 'Close',
     sign: 'With love, <a class="home" href="https://4laws.life" target="_blank" rel="noopener">4laws.life</a>',
   },
   // 안내 글과 그 밖의 자리(placeholder, aria-label)
   UI: {
+    toLine: a => 'For ' + a, gift: a => `Send the ${a.replace('The ', '')} card`, giftMsg: a => `A verse card for you: ${a}`, qr: 'Send this card', born: 'Card made',
     left: 'Turn the box left', right: 'Turn the box right', fromPh: 'e.g. Moshua', toPh: 'e.g. Grace', lamb: 'Pet the little lamb', prev: 'Previous letter', fore: 'Next letter',
     tap: 'Tap anywhere for fireworks', party: 'Happy New Year!', intro: ['Happy', 'New Year', '2027!'],
     musicOn: 'Music', musicOff: 'Music', soundOn: 'Sound', soundOff: 'Sound', hear: 'Listen', stop: 'Stop',

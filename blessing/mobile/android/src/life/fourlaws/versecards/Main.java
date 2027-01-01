@@ -1,7 +1,7 @@
 package life.fourlaws.versecards;
 import android.app.Activity; import android.content.*; import android.graphics.Color; import android.media.AudioManager; import android.net.Uri; import android.os.Build; import android.os.Bundle;
 import android.webkit.*; import java.io.*; import java.util.*;
-/** 새해 말씀 카드: 앱에 담은 화면(assets/web)을 https://app.versecards/ 주소로 띄운다. 그림·글꼴·목소리·음악이 모두 앱 안에 있어 인터넷 없이 열린다. 인터넷은 영문 글꼴을 받을 때만 쓴다. */
+/** 말씀 카드: 앱에 담은 화면(assets/web)을 https://app.versecards/ 주소로 띄운다. 그림·글꼴·목소리·음악이 모두 앱 안에 있어 인터넷 없이 열린다. 인터넷은 영문 글꼴을 받을 때만 쓴다. */
 public class Main extends Activity {
   static final String HOST = "app.versecards"; static final int BG = Color.rgb(17, 19, 18);
   private WebView web; private static final Map<String, String> TYPES = new HashMap<>();
@@ -17,6 +17,7 @@ public class Main extends Activity {
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public boolean save(String b64, String name) { return keep(b64, clean(name)); }
       @JavascriptInterface public boolean share(String b64, String name, String text) { return give(b64, clean(name), text); }
+      @JavascriptInterface public void send(String text) { runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))); }
       @JavascriptInterface public void copy(String text) { runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("", text))); }
     }, "WordNative");
     web.setWebViewClient(new WebViewClient() {
@@ -35,7 +36,7 @@ public class Main extends Activity {
   @Override public void onBackPressed() { back(); }
   private static String clean(String n) { return n.replaceAll("[\\\\/:*?\"<>|]", "_"); }
   private static byte[] bytes(String b64) { return android.util.Base64.decode(b64, android.util.Base64.DEFAULT); }
-  // 카드 그림을 갤러리(Pictures/새해 말씀 카드)에 담는다. 안드로이드 9 이하는 권한 없이 쓸 수 있는 앱 폴더에 담는다
+  // 카드 그림을 갤러리(Pictures/말씀 카드)에 담는다. 안드로이드 9 이하는 권한 없이 쓸 수 있는 앱 폴더에 담는다
   private boolean keep(String b64, String n) {
     Uri u = null; ContentResolver r = getContentResolver();
     try {

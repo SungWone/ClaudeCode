@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">New Year Verse Cards</string>
+  <string name="app_name">Verse Cards</string>
   <color name="bg">#111312</color>
   <color name="icon">#FF5A2B</color>
   <style name="App" parent="android:Theme.Material.NoActionBar">

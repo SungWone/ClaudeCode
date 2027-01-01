@@ -136,7 +136,7 @@ const art = (() => {
     samaritan: ['wave', 'hop'], stephen: ['pray', 'gaze'], barnabas: ['heart', 'laugh'], priscilla: ['wave', 'sway'],
   };
   const open = (a = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340" preserveAspectRatio="xMidYMid slice" ${a}>`;
-  const draw = id => { const [bg, b, o, f = ''] = A[id]; return open('aria-hidden="true"') + r(0, 0, 300, 340, bg) + c(150, 96, 150, '#fff', 'opacity=".05"') + c(150, 96, 104, '#fff', 'opacity=".05"') + b + g('translate(0 6)', who({ ...o, arm: ACT[id][0], mv: ACT[id][1] })) + f + '</svg>'; };
+  const draw = id => { const [bg, b, o, f = ''] = A[id]; return open('aria-hidden="true"') + r(0, 0, 300, 340, bg) + c(150, 96, 150, '#fff', 'opacity=".05"') + c(150, 96, 104, '#fff', 'opacity=".05"') + k('z1', b) + k('z2', e(150, 300, 118, 60, '#000', 'opacity=".16"') + g('translate(0 6)', who({ ...o, arm: ACT[id][0], mv: ACT[id][1] }))) + k('z3', f) + '</svg>'; };
   // 카드 뒷면: 언약의 무지개(창세기 9장)
   const arcs = (cx, cy, R, t, ...s) => s.map((q, i) => l(`M${cx - R + i * t} ${cy}a${R - i * t} ${R - i * t} 0 0 1 ${2 * (R - i * t)} 0`, q, t + .5, 'style="stroke-linecap:butt"')).join('');
   const IV = '#fff6ea', DK = 'var(--boxd,#8f2408)';
@@ -154,5 +154,6 @@ const art = (() => {
       + k('ck', e(98, 148, 12, 8, '#ee7a62', 'opacity=".5"') + e(202, 148, 12, 8, '#ee7a62', 'opacity=".5"')) + p('M138 142H162Q160 154 150 156Q140 154 138 142Z', '#c8705c')
       + k('m0', l('M150 156V163M136 164Q143 172 150 164Q157 172 164 164', '#7c4a3a', 4)) + k('m1', p('M136 162Q150 168 164 162Q162 177 150 177T136 162Z', '#7c2a24')) + k('m2', p('M130 162Q150 170 170 162Q166 186 150 186T130 162Z', '#7c2a24') + p('M140 178Q150 172 160 178Q156 186 150 186T140 178Z', '#ef8a7c')))
     + p('M92 200Q150 232 208 200L204 222Q150 250 96 222Z', '#d2433a') + k('bell', c(150, 232, 14, G) + l('M150 232v6M143 230h14', D, 3)) + k('lp', l('M218 236Q246 226 250 196', '#efe6d6', 26) + p('M237 192a14 16 0 0 1 28 0q-7 9-14 3q-7 6-14-3Z', '#7c5a48'))}</svg>`;
+  draw.kit = { G, L, D, SK, c, e, p, l, r, g, k, N, ray, star, stars, flame, hills, waves, tree, wheat, bird, bricks, cols, side, of: id => A[id][2] }; // 뒷면 이야기(story.js)가 쓰는 그림 조각
   return draw;
 })();

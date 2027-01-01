@@ -16,6 +16,7 @@
     CARDS: Object.fromEntries(CARDS.map(c => [c.id, c])), LETTERS: Object.entries(LETTERS), WISHES: Object.entries(WISHES), LOOKS: LOOKS.map(o => o.n), COINS: ['은혜', '평강', '소망', '사랑', '기쁨', '감사'],
     PAGE: Object.fromEntries([...document.querySelectorAll('[data-t]')].map(q => [q.dataset.t, q.innerHTML])),
     UI: {
+      toLine: a => a + '께', gift: a => a + ' 말씀 카드 보내기', giftMsg: a => a + ' 말씀 카드를 보내 드려요', qr: '이 카드 보내기', born: '카드가 생성된 때',
       left: '상자를 왼쪽으로 돌리기', right: '상자를 오른쪽으로 돌리기', fromPh: '예: Moshua 집사', toPh: '예: 김집사님', lamb: '꼬마 양 쓰다듬기', prev: '이전 편지', fore: '다음 편지',
       tap: '화면을 누르면 불꽃이 터져요', party: '새해 복 많이 받으세요!', intro: ['새해', '복 많이', '받으세요!'],
       musicOn: '음악 켬', musicOff: '음악 끔', soundOn: '소리 켬', soundOff: '소리 끔', hear: '말씀 듣기', stop: '그만 듣기',
@@ -27,7 +28,7 @@
     },
   };
   const asked = new URLSearchParams(location.search).get('lang'), known = { ko: KO, en: EN };
-  let lang = [asked, load('word-lang', '')].find(l => Object.hasOwn(known, l)) || (/^#m-/.test(location.hash) || (navigator.languages || [navigator.language]).some(l => /^ko/i.test(l)) ? 'ko' : 'en');
+  let lang = [asked, load('word-lang', '')].find(l => Object.hasOwn(known, l)) || (/^#[mc]-/.test(location.hash) || (navigator.languages || [navigator.language]).some(l => /^ko/i.test(l)) ? 'ko' : 'en');
   let L = known[lang], U = L.UI;
   const tr = c => L.CARDS[c.id], voice = n => lang == 'en' ? 'en/' + n : n;
   let got = load('word-got', []).filter(i => ids.has(i)), round = load('word-round', []).filter(i => ids.has(i)), now = null, hand = [], busy = false, read = 0;
@@ -51,17 +52,35 @@
     s.setProperty('--box', o.box);
     sky.look(o); const r = $('look-' + i); if (r) r.checked = true;
   };
-  let mail, sign;
+  // 편지(#m-)나 QR(#c-인물.보낸이름)로 받은 카드. QR의 이름은 base64url로 담는다
+  let mail, sign, to = '', gift = null;
+  const ungift = h => {
+    const m = /^#c-([a-z]+)(?:\.([\w-]+))?$/.exec(h), c = m && CARDS.find(q => q.id == m[1]); if (!c) return null;
+    try { return { c, from: m[2] ? new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), q => q.charCodeAt(0))).slice(0, 20) : '' }; } catch { return { c, from: '' }; }
+  };
+  const SITE = 'https://happynewyear2027.4laws.life/'; // 편지와 QR 링크는 어디서 만들든 이 주소로 시작한다
+  const giftLink = c => { const n = $('from').value.trim(); return SITE + (lang == 'en' ? 'en/' : '') + '#c-' + c.id + (n ? '.' + btoa(String.fromCharCode(...new TextEncoder().encode(n))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '') : ''); };
   const open = () => {
-    mail = unpack(location.hash); sign = mail?.from ? U.sign(mail.from) : L.FROM;
+    mail = unpack(location.hash); gift = ungift(location.hash); const from = mail?.from || gift?.from; to = mail?.to || ''; sign = from ? U.sign(from) : L.FROM;
+    names();
     document.querySelector('.sign').innerHTML = esc(mail?.to ? (lang == 'en' ? U.forYou(mail.to) : U.dear(mail.to) + ', ') : '') + link(sign);
     if (LOOKS[mail?.mood]) dress(mail.mood);
     $('mail').innerHTML = mail ? sheet(U.dear(mail.to), lines(mail), sign) : sheet(U.dear(), L.HELLO, L.FROM);
   };
 
-  // 카드: 앞면은 그림·이름·말씀·구절·보낸 사람, 뒷면은 무지개와 보낸 사람. 축복의 글은 카드 옆(#word)에 있다
+  // 카드 상자에도 보낸 사람과 받는 분을 적는다
+  const names = () => document.querySelectorAll('#box .f1,#box .f2').forEach(q => { q.querySelector('.who2')?.remove(); q.classList.toggle('named', !!(mail || gift?.from)); if (mail || gift?.from) q.insertAdjacentHTML('beforeend', `<em class="pen who2">${to ? `<i>${esc(U.toLine(to))}</i>` : ''}<i>${esc(sign)}</i></em>`); });
+  // 카드가 생성된 때. 뽑을 때마다 새로 찍고 이 기기에 남긴다
+  let born = load('word-born', {});
+  const stamp = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
+  const mint = c => { born[c.id] = Date.now(); keep('word-born', born); };
+  // 카드: 앞면은 그림 위에 반투명한 글(이름·말씀·구절·받는 분·보낸 사람), 뒷면은 움직이는 이야기와 생성 시각, QR. 축복의 글은 카드 옆(#word)에 있다
   const long = c => { const n = tr(c).v.length / (lang == 'en' ? 1.9 : 1); return n > 52 ? 'long' : n > 34 ? 'mid' : ''; };
-  const face = c => `<div class="turner"><div class="front"><div class="pic">${art(c.id)}</div><div class="cap"><h3>${tr(c).n}</h3><p>${tr(c).k}</p><blockquote class="${long(c)}">${tr(c).v}</blockquote><cite>${tr(c).r}</cite><p class="pen">${link(sign)}</p></div></div><div class="rear" aria-hidden="true">${art.base()}<p class="pen">${esc(sign)}</p><p class="no"><span>${c.t == 'o' ? U.ot : U.nt}</span><span>${CARDS.indexOf(c) + 1} / ${CARDS.length}</span><span>${YEAR}</span></p></div></div>`;
+  const face = c => `<div class="turner">${[-6, -3, 0, 3, 6].map(z => `<div class="slab" style="--z:${z}px"></div>`).join('')}<div class="front"><div class="pic">${art(c.id)}</div><div class="cap"><h3>${tr(c).n}</h3><p>${tr(c).k}</p><blockquote class="${long(c)}">${tr(c).v}</blockquote><cite>${tr(c).r}</cite><p class="pen names"><span>${to ? esc(U.toLine(to)) : ''}</span><span>${link(sign)}</span></p></div></div><div class="rear" inert><div class="plate"></div><div class="story"></div><div class="foot"><p class="tale"></p><div class="low"><div>${to ? `<p class="pen">${esc(U.toLine(to))}</p>` : ''}<p class="pen">${esc(sign)}</p><p class="born"><time title="${U.born}" datetime="${new Date(born[c.id]).toISOString()}">${stamp(born[c.id])}</time><span>${c.t == 'o' ? U.ot : U.nt} ${CARDS.indexOf(c) + 1}/${CARDS.length}</span></p></div><button class="qr" type="button" aria-label="${U.qr}">${qr.svg(giftLink(c))}<b>${U.qr}</b></button></div></div></div></div>`;
+  // 뒷면 이야기: 세 장면이 차례로 바뀐다. 뒤집혀 있을 때만 움직인다
+  let scene = 0, reel = 0;
+  const tell3 = i => { const q = $('card').querySelector('.rear'); if (!q || !now) return; scene = i % story.count(now.id); q.querySelector('.story').innerHTML = `<div class="shot">${story.draw(now.id, scene)}</div><p class="dots">${Array.from({ length: story.count(now.id) }, (_, k) => `<i${k == scene ? ' class="on"' : ''}></i>`).join('')}</p>`; q.querySelector('.tale').textContent = story.text(now.id, scene, lang); };
+  const turnOver = on => { const k = $('card'); k.classList.toggle('over', on); k.querySelector('.front').inert = on; k.querySelector('.rear').inert = !on; clearInterval(reel); if (on) { tell3(0); reel = setInterval(() => { if (!document.hidden && !$('gift').open) tell3(scene + 1); }, 5600); } };
   // 꼬마 양: 더빙한 글과 말풍선이 같아야 합니다. 글(KO.LINES, en.js의 LINES)을 바꾸면 voice/의 녹음도 다시 만드세요.
   const looks = (el, eye, m) => el.querySelectorAll('.lamb').forEach(q => { q.dataset.eye = eye; q.dataset.m = m; });
   let mouth = 0;
@@ -95,25 +114,30 @@
     return ok;
   };
   const fill = c => {
-    const w = tr(c); $('card').innerHTML = face(c);
+    const w = tr(c), over = $('card').classList.contains('over'); if (!born[c.id]) mint(c);
+    $('card').innerHTML = face(c); turnOver(over);
     $('card').setAttribute('aria-label', `${w.n}, ${w.r}`);
-    $('bless').textContent = (mail?.to ? (lang == 'en' ? mail.to + ': ' : U.forYou(mail.to)) : '') + w.b;
+    $('bless').textContent = (to ? (lang == 'en' ? to + ': ' : U.forYou(to)) : '') + w.b;
     $('more').innerHTML = `<div><dt>${U.story(w.n)}</dt><dd>${w.s}</dd></div><div><dt>${U.wcs(w.d[0])}</dt><dd>${w.d[1]}</dd></div>`;
   };
   const show = c => {
     snd.hush(); now = c; $('deal').hidden = true; $('result').hidden = false; $('note').textContent = '';
-    const el = $('card'); el.className = 'card'; fill(c); void el.offsetWidth; el.classList.add('in');
+    const el = $('card'); el.className = 'card'; now = c; fill(c); void el.offsetWidth; el.classList.add('in');
     tellTalk(() => U.got(tr(c).n)); looks($('lamb'), 'happy', 2);
   };
   const album = () => {
     $('got').textContent = U.count(CARDS.length, got.length);
     $('grid').innerHTML = CARDS.map(c => got.includes(c.id) ? `<button type="button" data-id="${c.id}" aria-label="${U.view(tr(c).n)}">${art(c.id)}<b>${tr(c).n.replace('The ', '')}</b></button>` : `<div class="no" role="img" aria-label="${U.unseen}">${art.back()}</div>`).join('');
   };
-  const toCard = () => { $('table').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('card').focus({ preventScroll: true }); };
+  const toCard = () => { $('table').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('card').focus({ preventScroll: true, focusVisible: false }); };
   const pick = async i => {
     if (busy || !hand[i]) return; busy = true;
-    const c = CARDS.find(q => q.id == hand[i]), v = $('reveal');
-    round.push(c.id); keep('word-round', round);
+    const c = CARDS.find(q => q.id == hand[i]);
+    round.push(c.id); await bring(c);
+  };
+  // 뽑거나 QR로 받은 카드를 보여 준다
+  const bring = async c => {
+    busy = true; const v = $('reveal'); mint(c); keep('word-round', round);
     if (!got.includes(c.id)) { got.push(c.id); keep('word-got', got); }
     snd.load(voice(c.id)); snd.play('whoosh');
     if (!calm) { v.hidden = false; v.classList.remove('off'); sky.play(2, 1.4); await Promise.race([Promise.all([wait(1700), speak(v, 'draw')]), wait(3600)]); v.classList.add('off'); }
@@ -126,9 +150,9 @@
   // 카드 이미지 (1080×1740)
   const picture = async o => {
     const c = { ...o, ...tr(o) };
-    const W = 1080, H = 1740, cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d');
+    const W = 1080, E = to ? 64 : 0, H = 1740 + E, cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d');
     const F = '"Hanken Grotesk","Gothic A1",sans-serif', box = LOOKS[look].box;
-    await Promise.all([['700 50px "Gothic A1"', c.v + c.n + c.r + c.k], ['700 50px "Hanken Grotesk"', 'Aa'], ['500 50px "Gothic A1"', c.k + c.r], ['60px "Nanum Pen Script"', sign]].map(([f, t]) => document.fonts.load(f, t).catch(() => { })));
+    await Promise.all([['700 50px "Gothic A1"', c.v + c.n + c.r + c.k], ['700 50px "Hanken Grotesk"', 'Aa'], ['500 50px "Gothic A1"', c.k + c.r], ['60px "Nanum Pen Script"', sign + to]].map(([f, t]) => document.fonts.load(f, t).catch(() => { })));
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(c.id)); await img.decode();
     const light = x.createRadialGradient(540, 700, 0, 540, 700, 1250); light.addColorStop(0, '#33383a'); light.addColorStop(.5, '#1b1e1e'); light.addColorStop(1, '#111312');
     x.fillStyle = light; x.fillRect(0, 0, W, H);
@@ -143,8 +167,8 @@
       if (rows.length * s * 1.28 <= 340 || s < 30) break;
     }
     x.fillStyle = '#fff'; rows.forEach((t, i) => x.fillText(t, 60, 1262 + s * .8 + i * s * 1.28));
-    x.fillStyle = box; x.font = `700 38px ${F}`; x.fillText(`${c.r} (${U.bible})`, 60, 1672);
-    x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = '56px "Nanum Pen Script",cursive'; x.fillText(sign, 1020, 1674);
+    x.fillStyle = box; x.font = `700 38px ${F}`; x.fillText(`${c.r} (${U.bible})`, 60, 1672 + E);
+    x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = '56px "Nanum Pen Script",cursive'; x.fillText(sign, 1020, 1674 + E); if (to) { x.fillStyle = '#b9c0bd'; x.fillText(U.toLine(to), 1020, 1674); }
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
   };
   const words = o => { const c = tr(o); return `${c.n} · ${c.r}\n“${c.v}”\n\n${c.b}\n${sign}`; };
@@ -171,19 +195,26 @@
   const chips = (a, b) => { pickOf('rel', L.LETTERS.map(q => q[0]), a, REL_ORDER); pickOf('wish', L.WISHES.map(q => q[0]), b); }; chips(0, 7);
   let n = 0;
   const form = () => ({ from: $('from').value.trim(), to: $('to').value.trim(), rel: +document.querySelector('[name=rel]:checked').value, wish: +document.querySelector('[name=wish]:checked').value, n });
-  const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet(U.dear(o.to), lines(o), o.from ? U.sign(o.from) : L.FROM); $('count').textContent = `${L.LETTERS[o.rel][0]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); };
+  const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet(U.dear(o.to), lines(o), o.from ? U.sign(o.from) : L.FROM); $('count').textContent = `${L.LETTERS[o.rel][0]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); const q = now && $('card').querySelector('.qr svg'); if (q) q.outerHTML = qr.svg(giftLink(now)); };
   const turn = d => { const all = LETTERS[rels[form().rel]].length; n = (n + d + all) % all; draft(); };
   $('from').value = load('word-from', '').replace(/^(Moshua Choi|4laws\.life)$/, ''); // 예전에 저절로 채워진 이름은 지운다
   $('form').addEventListener('input', e => { if (e.target.id == 'link') return; if (e.target.name == 'rel') n = 0; draft(); });
   $('prev').onclick = () => turn(-1); $('fore').onclick = () => turn(1);
-  const SITE = 'https://happynewyear2027.4laws.life/'; // 편지 링크는 어디서 만들든 이 주소로 시작한다
   $('form').onsubmit = e => { e.preventDefault(); $('link').value = SITE + (lang == 'en' ? 'en/' : '') + pack(form()); $('made').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = L.LINES.send; speak($('lamb'), 'send'); };
   $('copy').onclick = async () => { $('sent').textContent = await copy($('link').value) ? U.linkCopied : U.linkHold; };
 
   $('fan').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
   $('any').onclick = () => pick(rand(hand.length));
   $('first').onclick = () => { if (busy) return; if ($('deal').hidden) deal('more', false); pick(rand(hand.length)); };
-  const flipCard = e => { if (!busy && !e.target.closest('a')) $('card').classList.toggle('over'); };
+  const flipCard = e => { if (e.target.closest('.qr')) return openGift(); if (!busy && now && !e.target.closest('a')) turnOver(!$('card').classList.contains('over')); };
+  // 카드를 손끝 쪽으로 기울인다 (2.5D). 손을 떼면 혼자 천천히 흔들린다
+  $('card').onpointermove = e => { if (calm || e.pointerType == 'touch') return; const q = $('card').getBoundingClientRect(), t = $('card').querySelector('.turner'); $('card').classList.add('hand'); t.style.setProperty('--tx', ((e.clientX - q.x) / q.width * 2 - 1).toFixed(3)); t.style.setProperty('--ty', ((e.clientY - q.y) / q.height * 2 - 1).toFixed(3)); };
+  $('card').onpointerleave = () => { $('card').classList.remove('hand'); const t = $('card').querySelector('.turner'); t?.style.removeProperty('--tx'); t?.style.removeProperty('--ty'); };
+  // QR로 보내기
+  const openGift = () => { $('gift-t').textContent = U.gift(tr(now).n); $('gift-qr').innerHTML = qr.svg(giftLink(now)); $('gift-n').textContent = ''; $('gift').showModal(); };
+  $('gift-x').onclick = () => $('gift').close(); $('gift').onclick = e => { if (e.target == $('gift')) $('gift').close(); };
+  $('gift-copy').onclick = async () => { $('gift-n').textContent = await copy(giftLink(now)) ? U.linkCopied : U.linkHold; };
+  $('gift-go').onclick = async () => { const text = U.giftMsg(tr(now).n) + '\n' + giftLink(now); if (native?.send) return native.send(text); if (navigator.share) try { return await navigator.share({ text }); } catch (e) { if (e.name == 'AbortError') return; } $('gift-copy').click(); };
   $('flip').onclick = flipCard; $('card').onclick = flipCard;
   // 첫 화면의 상자: 단추로 반의반 바퀴씩, 끌면 손을 따라 돈다
   let deg = -32, grab = null;
@@ -203,6 +234,7 @@
   // 소리와 분위기
   let soundOn = load('word-sound', true);
   let musicOn = load('word-music', true);
+  const aloud = () => { if (mail || gift) soundOn = musicOn = true; }; // 주고받은 카드는 늘 음악과 소리를 켠 채로 연다
   const tell = () => { $('music').textContent = musicOn ? U.musicOn : U.musicOff; $('music').setAttribute('aria-pressed', musicOn); $('sound').textContent = soundOn ? U.soundOn : U.soundOff; $('sound').setAttribute('aria-pressed', soundOn); snd.set(soundOn, soundOn, musicOn); };
   const flip = () => { soundOn = !soundOn; keep('word-sound', soundOn); tell(); };
   $('music').onclick = () => { musicOn = !musicOn; keep('word-music', musicOn); tell(); };
@@ -213,14 +245,14 @@
   $('done').onclick = () => $('moods').close();
   $('moods').onclick = e => { if (e.target == $('moods')) $('moods').close(); };
   // 모든 단추의 효과음. 저마다 소리가 있는 단추는 뺀다
-  const own = '#sound,#lang button,.tap,#fan button,#any,#first,#mix,#next,#lamb';
+  const own = '#sound,.qr,#lang button,.tap,#fan button,#any,#first,#mix,#next,#lamb';
   document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button,#flip,#spin button') ? 'page' : 'tap')); }, true);
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });
   const page = document.querySelectorAll('header,main,footer');
   const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = U.tap; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
-  const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; spin(360); if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
+  const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; spin(360); if (gift) { const c = gift.c; await wait(calm ? 0 : 500); if (!round.includes(c.id)) round.push(c.id); return bring(c); } if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
   // 첫 터치: 피날레와 새해 인사. 한 번 더 누르면 바로 들어간다
   let stage = 0;
   $('intro').onclick = async e => {
@@ -231,7 +263,7 @@
     wait(500).then(() => stage == 1 && speak($('intro'), 'hi')); await wait(3900); if (stage == 1) { stage = 2; enter(); }
   };
   sky.onjolt(() => { if ($('intro').hidden) return; const s = document.querySelector('#intro strong'); s.classList.remove('jolt'); void s.offsetWidth; s.classList.add('jolt'); });
-  addEventListener('hashchange', () => { open(); if (now && !$('result').hidden) show(now); if (mail) intro(); });
+  addEventListener('hashchange', () => { open(); aloud(); tell(); if (now && !$('result').hidden) show(now); if (mail || gift) intro(); });
   document.querySelectorAll('.face').forEach(q => q.innerHTML = art.lamb(1));
   $('lamb').innerHTML = art.lamb(1);
   document.querySelector('.stamp span').innerHTML = art.lamb(0);
@@ -249,12 +281,12 @@
     LOOKS.forEach((_, i) => document.querySelector(`#look-${i}+span b`).textContent = L.LOOKS[i]);
     document.querySelectorAll('#fan button').forEach((q, i) => q.setAttribute('aria-label', U.draw(i + 1)));
     sky.words(L.COINS); $('hear').textContent = U.hear; $('note').textContent = ''; $('talk').textContent = talk();
-    const o = form(); chips(o.rel, o.wish); tell(); open(); if (now) { $('card').className = 'card'; fill(now); } album(); draft();
+    const o = form(); chips(o.rel, o.wish); tell(); open(); if (now) { $('card').classList.remove('in'); fill(now); } album(); draft();
   };
   $('lang').onclick = e => {
     const l = e.target.closest('button')?.dataset.l; if (!l || l == lang) return;
     snd.hush(); keep('word-lang', l); tongue(l); snd.wake().then(() => snd.play('tap'));
     if (asked) try { const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u); } catch { }
   };
-  dress(look); open(); deal('', false); tongue(lang); intro();
+  dress(look); open(); aloud(); deal('', false); tongue(lang); intro();
 }

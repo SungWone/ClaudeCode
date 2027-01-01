@@ -84,6 +84,10 @@ h1{font-size:min(13.2vw,21vh,168px);line-height:.9;letter-spacing:-.06em;margin-
   #begin>*{padding-inline:10px}
 }
 #box br:last-of-type{display:none}
+#box .named b{bottom:21%}
+#box .who2{position:absolute;left:8%;right:8%;bottom:4%;font-style:normal;font-weight:400;font-size:.72em;line-height:1.05;letter-spacing:0}
+#box .who2 i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#box .f1 .who2{color:var(--paper)}#box .f2 .who2{color:var(--ink)}
 
 /* 꼬마 양과 카드 고르기 */
 #hello{padding-block:64px 28px;display:flex;align-items:center;justify-content:center;gap:22px}
@@ -92,38 +96,71 @@ h1{font-size:min(13.2vw,21vh,168px);line-height:.9;letter-spacing:-.06em;margin-
 #table{padding-block:20px 72px;overflow:clip}
 #deal{text-align:center}
 #deal .row{justify-content:center}
-#fan{--w:clamp(84px,24vw,168px);position:relative;height:calc(var(--w)*2.15);max-width:820px;margin:0 auto 12px}
-#fan button{position:absolute;left:50%;top:18px;width:var(--w);padding:0;border:0;background:none;cursor:pointer;margin-left:calc(var(--w)/-2);transform-origin:50% 240%;transform:rotate(calc(var(--i)*7.4deg));transition:transform .35s;filter:drop-shadow(-4px 4px 6px #0009);animation:deal .5s backwards;animation-delay:calc(var(--n)*60ms)}
+#fan{--w:clamp(84px,24vw,168px);--up:14px;position:relative;height:calc(var(--w)*2.15 + var(--up));max-width:820px;margin:0 auto 12px}
+#fan button{position:absolute;left:50%;top:calc(18px + var(--up));width:var(--w);padding:0;border:0;background:none;cursor:pointer;margin-left:calc(var(--w)/-2);transform-origin:50% 240%;transform:rotate(calc(var(--i)*7.4deg));transition:transform .35s;filter:drop-shadow(-4px 4px 6px #0009);animation:deal .5s calc(var(--n)*60ms) backwards,hopcard 2.1s calc(.7s + var(--n)*.17s) ease-in-out infinite}
+/* 물결처럼 차례로 오르내린다. 휴대폰에서는 더 크게 */
+@keyframes hopcard{0%,55%,100%{translate:0 0;scale:1}24%{translate:0 calc(var(--up)*-1.25);scale:1.05}40%{translate:0 calc(var(--up)*.3);scale:.99}}
+#fan:hover button:hover,#fan button:active{animation-play-state:paused}
+@media(max-width:760px){#fan{--up:34px}}
 @keyframes deal{from{transform:rotate(0) translateY(60px);opacity:0}}
 #fan button:hover,#fan button:focus-visible{transform:rotate(calc(var(--i)*7.4deg)) translateY(-16px)}
 
 /* 뽑은 카드: 왼쪽 카드, 오른쪽 말씀 */
 #result{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:68px;align-items:start}
 #hold{display:grid;justify-items:center;gap:44px;position:sticky;top:24px}
-#card{position:relative;width:min(410px,100%);perspective:1600px;cursor:pointer;outline-offset:10px}
+@property --tx{syntax:"<number>";inherits:true;initial-value:0}
+@property --ty{syntax:"<number>";inherits:true;initial-value:0}
+@property --turn{syntax:"<angle>";inherits:true;initial-value:0deg}
+#card{position:relative;width:min(410px,100%);perspective:1300px;cursor:pointer;outline-offset:10px}
 #card::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-6%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#000 0,#0000 68%)}
-/* 앞면의 글이 길면 카드가 함께 길어진다 */
-.turner{display:grid;transform-style:preserve-3d;transform:rotateX(-4deg) rotateY(9deg);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.over .turner{transform:rotateX(-4deg) rotateY(189deg)}
-.in .turner{animation:arrive 1.3s cubic-bezier(.2,.8,.3,1)}
-@keyframes arrive{from{transform:rotateX(-4deg) rotateY(-351deg) scale(.7)}}
-.front,.rear{grid-area:1/1;position:relative;border-radius:24px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.front{background:var(--boxd);display:flex;flex-direction:column;min-height:640px}
-.pic{aspect-ratio:300/258;overflow:hidden;flex:none}
-.pic svg{margin-top:-4%}
-.cap{flex:1;display:flex;flex-direction:column;padding:16px 24px 14px;color:var(--paper)}
-.cap h3{font-size:34px;line-height:1.05}
-.cap h3+p{font-size:16px;line-height:1.35;margin-top:4px}
-.cap blockquote{margin:16px 0 10px;font-size:27px;line-height:1.3;letter-spacing:-.03em;font-weight:700;text-wrap:pretty;transition:color .4s}
-.cap .mid{font-size:24px}
-.cap .long{font-size:20px;line-height:1.36}
-.cap cite{font-style:normal;font-size:17px;font-weight:500}
-.cap .pen{margin-top:auto;padding-top:8px;font-size:29px;line-height:1.3;text-align:right}
+/* 2.5D: 두께가 있는 카드가 기울고, 그림의 겹(z1·z2·z3)과 글 판이 서로 다르게 움직인다. --tx·--ty는 기울기(-1~1) */
+.turner{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transform:rotateX(calc(var(--ty)*-8deg - 3deg)) rotateY(calc(var(--turn) + var(--tx)*15deg));transition:--turn .9s cubic-bezier(.2,.8,.2,1);animation:lean 7s ease-in-out infinite}
+@keyframes lean{0%,100%{--tx:.8;--ty:-.3}50%{--tx:-.8;--ty:.4}}
+.hand .turner{animation:none}
+.over .turner{--turn:180deg}
+.in .turner{animation:arrive 1.3s cubic-bezier(.2,.8,.3,1),lean 7s ease-in-out infinite}
+.in.hand .turner{animation:none}
+@keyframes arrive{from{--turn:-360deg;scale:.7}}
+.slab,.front,.rear{grid-area:1/1;position:relative;border-radius:24px}
+.slab{background:var(--boxs);transform:translateZ(var(--z));pointer-events:none}
+.front,.rear{min-height:596px;display:flex;flex-direction:column;transform-style:preserve-3d;transform:translateZ(8px)}
+.front{justify-content:flex-end;padding:12px}
+.rear{transform:rotateY(180deg) translateZ(8px)}
+.pic,.cap,.plate,.story,.foot{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pic,.plate{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:var(--boxd)}
+.pic svg{width:112%;max-width:none;margin-left:-6%;-webkit-mask-image:linear-gradient(#000 90%,#0000);mask-image:linear-gradient(#000 90%,#0000)}
+.pic::after{content:"";position:absolute;inset:0;border-radius:24px;box-shadow:inset 0 0 0 2px #ffffff3d;background:linear-gradient(115deg,#0000 38%,#ffffff2e 50%,#0000 62%) calc(50% + var(--tx)*60%) 0/240% 100%}
+.pic .z1{transform:translate(calc(var(--tx)*-8px),calc(var(--ty)*-5px))}
+.pic .z2{transform:translate(calc(var(--tx)*9px),calc(var(--ty)*6px))}
+.pic .z3{transform:translate(calc(var(--tx)*16px),calc(var(--ty)*9px))}
+.cap{position:relative;padding:12px 18px 8px;border-radius:16px;color:var(--paper);background:color-mix(in srgb,var(--boxd) 42%,#0000);border:1px solid #ffffff40;box-shadow:0 10px 24px #0005;transform:translateZ(26px);text-shadow:0 1px 2px #000c,0 0 10px #0009}
+.cap h3{display:inline;font-size:30px;line-height:1.1;margin-right:8px}
+.cap h3+p{display:inline;font-size:15px;line-height:1.3}
+.cap blockquote{margin:8px 0 5px;font-size:25px;line-height:1.28;letter-spacing:-.03em;font-weight:700;text-wrap:pretty;transition:color .4s}
+.cap .mid{font-size:22px}
+.cap .long{font-size:18px;line-height:1.34}
+.cap cite{font-style:normal;font-size:15px;font-weight:500}
+.cap .names{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:26px;line-height:1.25}
+.cap .names span:last-child{margin-left:auto}
 .cap .on{color:#ffd9a8}
-.rear{transform:rotateY(180deg);background:var(--box);color:var(--ink)}
-.rear svg{position:absolute;inset:0;height:100%}
-.rear .pen{position:absolute;left:24px;right:24px;bottom:60px;text-align:center;font-size:36px;line-height:1.2}
-.rear .no{position:absolute;left:26px;right:26px;bottom:22px;display:flex;justify-content:space-between;font-size:16px;font-weight:700}
+.story{position:relative;flex:none;width:calc(100% - 24px);margin:12px 12px 0;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 10px 24px #0005;transform:translateZ(18px)}
+.shot{position:absolute;inset:0;animation:shot .7s}.shot svg{display:block;width:100%;height:100%}
+@keyframes shot{from{opacity:0}}
+.dots{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.45}.dots .on{opacity:1;box-shadow:0 0 0 2px #0004}
+.foot{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:10px 18px 14px;color:var(--paper);transform:translateZ(26px)}
+.tale{font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.02em;min-height:2.6em;text-wrap:balance}
+.low{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.low .pen{font-size:27px;line-height:1.1}
+.born{display:grid;margin-top:7px;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.qr{flex:none;width:104px;padding:0 0 4px;border:0;border-radius:8px;overflow:hidden;background:#fff;color:#111;cursor:pointer;text-align:center}
+.qr b{display:block;font-size:12px;line-height:1.3}
+#gift{width:min(460px,calc(100% - 24px));border:0;border-radius:26px;padding:26px 22px;background:#1b1e1e;color:#fff;text-align:center}
+#gift::backdrop{background:#000a}
+#gift h2{font-size:30px;margin-bottom:8px;letter-spacing:-.03em}
+#gift-qr{width:min(300px,100%);margin:18px auto;border-radius:12px;overflow:hidden}
+#gift .row{justify-content:center}
+#gift-n{min-height:26px;margin-top:10px;color:var(--boxl)}
 #word{padding-top:8px}
 #bless{font-size:clamp(27px,3.5vw,46px);line-height:1.16;letter-spacing:-.04em;font-weight:700;text-wrap:pretty}
 :lang(ko) #bless{line-height:1.32}
@@ -131,7 +168,7 @@ h1{font-size:min(13.2vw,21vh,168px);line-height:.9;letter-spacing:-.06em;margin-
 dt{color:#fff;font-weight:700}
 #note{min-height:26px;margin-top:14px;color:var(--boxl);font-size:17px}
 #deal~#note{text-align:center}
-@media(max-width:860px){#result{grid-template-columns:minmax(0,1fr);gap:36px}#hold{position:static;gap:34px}#card{width:min(360px,100%)}.front{min-height:560px}#word .gold{width:100%}#word .line{flex:1}}
+@media(max-width:860px){#result{grid-template-columns:minmax(0,1fr);gap:36px}#hold{position:static;gap:34px}#card{width:min(360px,100%)}.front,.rear{min-height:548px}#word .gold{width:100%}#word .line{flex:1}}
 
 /* 편지 */
 .paper{position:relative;max-width:720px;margin:auto;background:repeating-linear-gradient(#0000 0 43px,#e8dac6 43px 44px) 0 14px,var(--paper);color:var(--ink);font-size:27px;line-height:44px;padding:14px 32px 30px;min-height:300px;border-radius:6px}
@@ -148,15 +185,16 @@ h2{font-size:clamp(42px,6vw,76px);line-height:1;margin-bottom:16px}
 form{display:grid;gap:26px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #send label,legend{font-size:17px;font-weight:500}
+#form legend{font-size:8.5px;line-height:1.4}
 small{font-size:16px;color:var(--soft)}
 input{display:block;width:100%;min-height:56px;margin-top:8px;border:1.5px solid var(--edge);border-radius:14px;padding:8px 16px;font-size:17px;background:#1b1e1e;color:#fff}
 ::placeholder{color:#a3aaa7;opacity:1}
 fieldset{border:0;margin:0;padding:0}
-legend{padding:0;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{position:relative}
 .chips input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;height:100%;cursor:pointer}
-.chips span{display:flex;align-items:center;min-height:46px;padding:4px 18px;border-radius:24px;background:#2a2e2f;color:#fff;font-size:17px}
+.chips span{display:flex;align-items:center;min-height:30px;padding:2px 12px;border-radius:15px;background:#2a2e2f;color:#fff;font-size:8.5px;line-height:1.4}
 .chips :checked+span{background:var(--box);color:var(--ink);font-weight:700}
 .chips :focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 .small{width:100%;max-width:none;font-size:24px;min-height:322px}
@@ -370,4 +408,74 @@ footer .pen{font-size:34px}
 @keyframes quill{from{transform:translate(-9px,3px) rotate(-5deg)}to{transform:translate(9px,-3px) rotate(6deg)}}
 .card .page{transform-origin:150px 90px;animation:page 4s ease-in-out infinite}
 @keyframes page{0%,30%{transform:none}65%,85%{transform:scaleX(-1)}86%{transform:scaleX(-1);opacity:0}87%{transform:none;opacity:0}100%{opacity:1}}
+/* 뒷면 이야기: 300×300 그림 (story.js) */
+.card .story g[class]{transform-box:fill-box}
+.card .story g:is(.bob,.fly,.note,.wv,.climb,.shoot,.blast,.wind,.flow,.quake,.ry,.wing,.string){transform-box:view-box}
+.story :where(g[class]){transform-origin:50% 50%}
+.story .from{animation:sfrom var(--t) var(--w) cubic-bezier(.3,.6,.3,1) backwards}
+@keyframes sfrom{from{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));opacity:var(--o)}}
+.story .to{animation:sto var(--t) var(--w) cubic-bezier(.5,0,.6,1) forwards}
+@keyframes sto{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));opacity:var(--o)}}
+.story [class^=f-]{transform-origin:50% 100%;animation:sbreath 2.6s var(--d,0s) ease-in-out infinite}
+@keyframes sbreath{50%{transform:scale(1.015,.975)}}
+.story .f-walk{animation:swalk .62s var(--d,0s) ease-in-out infinite}
+@keyframes swalk{0%,100%{transform:rotate(-4deg)}25%,75%{transform:translateY(-4px)}50%{transform:rotate(4deg)}}
+.story .f-up{animation:sup 1.1s var(--d,0s) ease-in-out infinite}
+@keyframes sup{50%{transform:translateY(-4px) scale(.99,1.03)}}
+.story :is(.f-pray,.f-kneel){animation:sbow 2.8s var(--d,0s) ease-in-out infinite}
+@keyframes sbow{40%,65%{transform:rotate(7deg) scale(1,.97)}}
+.story .drift{animation:sdrift 9s ease-in-out infinite alternate}
+@keyframes sdrift{from{transform:translateX(-16px)}to{transform:translateX(18px)}}
+.story .hopp{animation:shop 1.5s ease-in-out infinite}
+@keyframes shop{0%,60%,100%{transform:none}30%{transform:translateY(-6px) rotate(-3deg)}}
+.story .slither{animation:sslither .9s ease-in-out infinite alternate}
+@keyframes sslither{from{transform:translateX(-4px) scaleX(.92)}to{transform:translateX(5px) scaleX(1.06)}}
+.story .swim{animation:sswim .7s ease-in-out infinite alternate}
+@keyframes sswim{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.story .glow2{animation:sglow 1.8s ease-in-out infinite alternate}
+@keyframes sglow{from{opacity:.5}}
+.story :is(.spin,.spinj){animation:sspin 1.1s linear infinite}
+@keyframes sspin{50%{transform:scaleX(.35)}}
+.story .spinj{animation-name:spinj}
+@keyframes spinj{50%{transform:scaleX(.86) skewX(3deg)}}
+.story .pass{animation:spass 5.6s linear infinite}
+@keyframes spass{to{transform:translateX(-210px)}}
+.story .knock{transform-origin:0 100%;animation:sknock .7s ease-in infinite alternate}
+@keyframes sknock{from{transform:rotate(-16deg)}to{transform:rotate(9deg)}}
+.story .rain{animation:srain .5s linear infinite}
+@keyframes srain{from{transform:translate(8px,-26px)}to{transform:translate(-8px,30px)}}
+.story .bolt{animation:sbolt 2.2s infinite}
+@keyframes sbolt{0%,48%,58%,68%,100%{opacity:0}50%,54%,61%,65%{opacity:1}}
+.story .tussle{animation:stussle .8s ease-in-out infinite alternate}
+@keyframes stussle{from{transform:rotate(-5deg) translateX(-5px)}to{transform:rotate(5deg) translateX(5px)}}
+.story .dance2{transform-origin:50% 100%;animation:sdance 1s ease-in-out infinite}
+@keyframes sdance{0%,100%{transform:rotate(-7deg)}25%,75%{transform:translateY(-12px)}50%{transform:rotate(7deg)}}
+.story .laugh{animation:laugh .42s ease-in-out infinite}
+.story .run{animation:srun .36s ease-in-out infinite alternate}
+@keyframes srun{from{transform:rotate(3deg)}to{transform:translateY(-8px) rotate(9deg)}}
+.story .sling{transform-origin:0 100%;animation:sslingg .3s linear 3 both}
+@keyframes sslingg{from{transform:translate(82px,166px)}to{transform:translate(82px,166px) rotate(360deg);opacity:1}}
+.story .whirl{animation:swhirl .5s ease-in-out infinite alternate}
+@keyframes swhirl{from{transform:translateX(-9px) scaleX(.94)}to{transform:translateX(9px) scaleX(1.05)}}
+.story .wing2{animation:swing2 .5s ease-in-out infinite alternate}
+@keyframes swing2{to{transform:scale(.88,.76)}}
+.story .pour{transform-origin:0 100%;animation:spour 2.4s ease-in-out infinite alternate}
+@keyframes spour{from{transform:none}to{transform:translateX(16px) rotate(50deg)}}
+.story .dip{animation:sdip 2.2s ease-in-out infinite}
+@keyframes sdip{0%,20%,100%{transform:none}50%,62%{transform:translateY(22px)}}
+.story .storm{transform-origin:50% 90%;animation:sstorm 1.7s ease-in-out infinite alternate}
+@keyframes sstorm{from{transform:rotate(-11deg) translateY(5px)}to{transform:rotate(11deg) translateY(-7px)}}
+.story .bub{animation:sbub 3s linear infinite}
+@keyframes sbub{from{transform:none;opacity:.9}to{transform:translateY(-220px);opacity:0}}
+.story .drop{animation:sdrop 1.5s ease-in infinite}
+@keyframes sdrop{0%{opacity:0}20%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+.story .d1{animation-delay:.5s}.story .d2{animation-delay:1s}
+.story .crow{transform-origin:40% 100%;animation:scrow 1.6s ease-in-out infinite}
+@keyframes scrow{0%,55%,100%{transform:none}20%,40%{transform:rotate(-14deg) scale(1.08)}}
+.story .tilt{animation:stilt 2.6s ease-in-out infinite alternate}
+@keyframes stilt{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.story .toot2{transform-origin:0 50%;animation:stoot .6s ease-in-out infinite alternate}
+@keyframes stoot{to{transform:rotate(-7deg) scale(1.08)}}
+.story .busy{animation:sbusy 2.4s ease-in-out infinite alternate}
+@keyframes sbusy{from{transform:translateX(-46px)}to{transform:translateX(30px)}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

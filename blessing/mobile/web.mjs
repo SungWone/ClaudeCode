@@ -16,7 +16,7 @@ swap(font, `<style>
 </style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap">`);
 const get = html.match(/<a class="white" id="apk".*?<\/a>/)?.[0]; if (!get) throw new Error('앱 받기 단추를 찾지 못했어요'); swap(get, ''); // 앱 안에는 필요 없다
-// 뒤로 가기: 분위기 창 닫기 → 맨 위로 → 앱 닫기
+// 뒤로 가기: 열린 창 닫기 → 맨 위로 → 앱 닫기
 swap('<script src="app.js"></script>', `<script src="app.js"></script>
-<script>window.appBack = () => { const m = document.getElementById('moods'); if (m.open) { m.close(); return 1; } if (scrollY > 40) { scrollTo({ top: 0, behavior: 'smooth' }); return 1; } return 0; };</script>`);
+<script>window.appBack = () => { const m = document.querySelector('dialog[open]'); if (m) { m.close(); return 1; } if (scrollY > 40) { scrollTo({ top: 0, behavior: 'smooth' }); return 1; } return 0; };</script>`);
 fs.writeFileSync(web + 'index.html', html); console.log('web ready');

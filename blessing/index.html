@@ -18,6 +18,7 @@
 <canvas id="fire" aria-hidden="true"></canvas>
 <div id="bar"><div id="lang" role="group" aria-label="언어 Language"><button type="button" data-l="ko" lang="ko">한국어</button><button type="button" data-l="en" lang="en">English</button></div><button id="mood" type="button" aria-haspopup="dialog" data-t="mood"><i></i>분위기</button><button id="music" type="button" aria-pressed="true">음악 켬</button><button id="sound" type="button" aria-pressed="true">소리 켬</button></div>
 <dialog id="moods" aria-labelledby="moods-t"><h2 id="moods-t" data-t="moodT">배경 분위기</h2><p class="soft" data-t="moodS">열세 가지 가운데 하나를 골라 보세요</p><div id="looks"></div><button id="done" class="gold wide" type="button" data-t="done">이걸로 할게요</button></dialog>
+<dialog id="gift" aria-labelledby="gift-t"><h2 id="gift-t"></h2><p class="soft" data-t="giftS">받을 분이 휴대폰 카메라로 비추면 이 말씀 카드가 열려요</p><div id="gift-qr"></div><div class="row"><button id="gift-go" class="gold" type="button" data-t="giftGo">링크 보내기</button><button id="gift-copy" class="line" type="button" data-t="copy">링크 복사</button><button id="gift-x" class="line" type="button" data-t="close">닫기</button></div><p id="gift-n" role="status"></p></dialog>
 <div id="intro">
   <span class="face"></span>
   <strong aria-label="새해 복 많이 받으세요!"></strong>
@@ -28,7 +29,7 @@
 
 <header>
   <nav id="nav"><a href="https://4laws.life" target="_blank" rel="noopener">4laws.life</a><a href="#album" data-t="albumT">말씀 카드 모으기</a><a href="#send" data-t="bless">나도 축복 보내기</a></nav>
-  <div id="title"><p id="lead" data-t="lead">꼬마 양이 전하는</p><h1 data-t="h1">새해<br>말씀 <br>카드</h1></div>
+  <div id="title"><p id="lead" data-t="lead">꼬마 양이 전하는</p><h1 data-t="h1">말씀 <br>카드</h1></div>
   <div id="stage"><div id="floor"></div><div id="box" aria-hidden="true"><div class="f1"></div><div class="f2"></div><div class="f3"><span>2027</span></div><div class="f4"><span>4laws.life</span></div><div class="f5"></div><div class="f6"></div></div></div>
   <div id="spin"><button id="left" type="button" aria-label="상자를 왼쪽으로 돌리기"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8"/></svg></button><button id="right" type="button" aria-label="상자를 오른쪽으로 돌리기"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div>
   <div id="begin"><button id="first" class="gold" type="button" data-t="any">대신 골라 주세요</button><a class="line" href="#hello" data-t="spread">직접 고르기</a></div>
@@ -84,6 +85,8 @@
 <script src="cards.js"></script>
 <script src="en.js"></script>
 <script src="art.js"></script>
+<script src="story.js"></script>
+<script src="qr.js"></script>
 <script src="looks.js"></script>
 <script src="voice/times.js"></script>
 <script src="sound.js"></script>

@@ -1,4 +1,4 @@
-// node mobile/android/build.mjs [--debug]  새해 말씀 카드 안드로이드 APK 를 mobile/android/dist 에 만든다. Gradle 없이 SDK 도구만 쓴다.
+// node mobile/android/build.mjs [--debug]  말씀 카드 안드로이드 APK 를 mobile/android/dist 에 만든다. Gradle 없이 SDK 도구만 쓴다.
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import { randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url)), app = here + '../', debug = process.argv.includes('--debug'), tool = process.env.ANDROID_TOOLCHAIN || os.homedir() + '/.local/share/android-toolchain';
 const sdk = process.env.ANDROID_HOME || tool + '/sdk', bt = sdk + '/build-tools/36.1.0/', jar = sdk + '/platforms/android-36/android.jar', JAVA_HOME = process.env.JAVA_HOME || tool + '/jdk/Contents/Home', env = { ...process.env, JAVA_HOME, PATH: JAVA_HOME + '/bin:' + process.env.PATH };
