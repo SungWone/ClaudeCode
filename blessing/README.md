@@ -16,7 +16,7 @@
 | `check.py` | 성경 본문 대조: `python3 check.py <bible-db>/data/krv/krv_bskorea.jsonl` ([crizin/bible-db](https://github.com/crizin/bible-db)). 창세기부터 차례로 담은 `ko_krv.json`도 쓸 수 있습니다. 뒤에 World English Bible의 `engwebp_vpl.txt`([ebible.org](https://ebible.org))를 더하면 영어 본문도 대조합니다 |
 
 - 52장을 다 뽑을 때까지 같은 카드가 다시 나오지 않습니다. 기록은 기기(localStorage)에만 저장됩니다.
-- 편지 링크의 이름과 편지 번호는 주소의 `#` 뒤에 담겨 서버로 가지 않습니다. 암호화한 것은 아니므로 링크를 가진 사람은 읽을 수 있습니다. 이미 보낸 링크가 바뀌지 않도록 `LETTERS`와 `WISHES`는 순서를 바꾸지 말고 끝에 더하세요.
+- 편지 링크의 이름과 편지 번호는 주소의 `#` 뒤에 담겨 서버로 가지 않습니다. 암호화한 것은 아니므로 링크를 가진 사람은 읽을 수 있습니다. 이미 보낸 링크가 바뀌지 않도록 `LETTERS`와 `WISHES`는 순서를 바꾸지 말고 끝에 더하세요. 관계가 화면에 보이는 차례는 `REL_ORDER`로 정합니다.
 - 브라우저 규칙에 따라 소리는 화면을 한 번 누른 뒤부터 납니다. 한국어 더빙과 꼬마 양의 영어 대사는 ElevenLabs, 영어 카드 낭독은 이 컴퓨터의 VoxCPM2로 만든 AI 목소리이므로 카드의 말씀·축복 글(`cards.js`)이나 양의 대사(`app.js`의 `KO.LINES`, `en.js`의 `LINES`)를 고치면 녹음도 다시 만들어야 합니다.
 - 언어는 주소의 `?lang=ko|en`, 전에 고른 언어, 받은 편지(한국어), 기기 언어 차례로 정합니다.
 - 인물의 움직임은 `art.js`의 `ACT`(팔 동작, 몸짓)와 `style.css`의 '카드 속 움직임'에서 정합니다.

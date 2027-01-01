@@ -164,8 +164,8 @@
   });
 
   // 보내기
-  const pickOf = (id, list, on) => $(id).innerHTML = list.map((t, i) => `<label><input type="radio" name="${id}" id="${id}-${i}" value="${i}" ${i == on ? 'checked' : ''}><span>${t}</span></label>`).join('');
-  const chips = (a, b) => { pickOf('rel', L.LETTERS.map(q => q[0]), a); pickOf('wish', L.WISHES.map(q => q[0]), b); }; chips(0, 7);
+  const pickOf = (id, list, on, order = [...list.keys()]) => $(id).innerHTML = order.map(i => [list[i], i]).map(([t, i]) => `<label><input type="radio" name="${id}" id="${id}-${i}" value="${i}" ${i == on ? 'checked' : ''}><span>${t}</span></label>`).join('');
+  const chips = (a, b) => { pickOf('rel', L.LETTERS.map(q => q[0]), a, REL_ORDER); pickOf('wish', L.WISHES.map(q => q[0]), b); }; chips(0, 7);
   let n = 0;
   const form = () => ({ from: $('from').value.trim(), to: $('to').value.trim(), rel: +document.querySelector('[name=rel]:checked').value, wish: +document.querySelector('[name=wish]:checked').value, n });
   const draft = () => { const o = form(), all = LETTERS[rels[o.rel]].length; $('draft').innerHTML = sheet(U.dear(o.to), lines(o), o.from ? U.sign(o.from) : L.FROM); $('count').textContent = `${L.LETTERS[o.rel][0]} ${n + 1} / ${all}`; $('made').hidden = true; $('sent').textContent = ''; keep('word-from', o.from); };

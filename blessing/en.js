@@ -223,7 +223,7 @@ const EN = {
       ['It meant so much to have you to laugh and cry with.', 'This year, let’s keep carrying one another’s burdens.'],
       ['Walking through the year in the same faith was a great gift.', 'I hope we grow closer in God’s word this year.'],
       ['The joy in the way you serve has brightened our church.', 'I believe God remembers your work and will provide for you.']]],
-    ['Pastor or teacher', [
+    ['Pastor', [
       ['Thank you for lighting my way with God’s word.', 'In the new year I hope to live out what you have taught me.'],
       ['Thank you for carrying us in your prayers all year long.', 'May you be the first to find rest and new strength this year.'],
       ['When I was shaken, you held me up with God’s word.', 'I remember that love as I send you this greeting.'],
@@ -295,6 +295,14 @@ const EN = {
       ['I’m glad we shared another year on the same street.', 'May your home be full of laughter every day this year.'],
       ['I won’t forget how readily you stepped in when I needed help.', 'I am glad to help anytime, so please just call.'],
       ['I wanted to share a small blessing with my neighbor.', 'May the peace of God rest on your home.']]],
+    ['Teacher', [
+      ['Thank you for teaching me so kindly whenever I had a question.', 'In the new year I will hold on to what I learned and live it with care.'],
+      ['One word of praise from you helped me get back on my feet.', 'May this year bring plenty of good news to you, too.'],
+      ['I came this far because you believed in me, clumsy as I was.', 'I want to live a year that honors that trust.'],
+      ['You taught me not only knowledge, but how to live.', 'I will keep those lessons in my heart this year.'],
+      ['I remember how you cared for each one of us.', 'May that love come back to you even greater this year.'],
+      ['Even after all this time, your words still come back to me.', 'I wish you good health and peace always.'],
+      ['Thank you for showing me the right way rather than the easy one.', 'May everything you do this year be deeply rewarding.']]],
   ],
   WISHES: [
     ['Health', 'I pray that God, who made your body and soul, will keep you strong every day.'],
