@@ -7,9 +7,9 @@
 | `cards.js` | 카드 52장의 글, 보내는 이름(`FROM`), 해(`YEAR`), 편지(`HELLO`, `LETTERS`), 기도 제목(`WISHES`) |
 | `en.js` | 영어판의 카드·편지·화면 문구. 순서와 id는 `cards.js`와 같아야 합니다. 한국어 화면 문구는 `index.html`과 `app.js`의 `KO` |
 | `en/index.html` | 영어 편지 링크의 첫 문. 메신저 미리보기를 영어로 보여 주고 `/?lang=en`으로 보냅니다 |
-| `art.js` | 인물 52명, 카드 뒷면, 꼬마 양 그림(코드로 그린 SVG) |
+| `art.js` | 인물 52명, 카드 뒷면, 첫 화면의 상자, 꼬마 양 그림(코드로 그린 SVG) |
 | `sky.js` | 불꽃놀이와 흩날리는 조각 |
-| `looks.js` | 배경 분위기 12가지의 색과 흩날리는 조각 |
+| `looks.js` | 배경 분위기 13가지의 색(`box`가 상자와 단추의 강조색)과 흩날리는 조각 |
 | `sound.js` | 효과음(코드로 합성)과 더빙·배경음악 재생 |
 | `voice/` | 더빙 녹음. 카드는 `<id>.mp3`, 꼬마 양은 나머지, 배경음악은 `music.mp3`. 영어는 `voice/en/`. `times.js`는 축복의 글이 시작되는 때 |
 | `app.js` | 뽑기, 모으기, 이미지 저장, 편지 링크 |
@@ -21,4 +21,5 @@
 - 언어는 주소의 `?lang=ko|en`, 전에 고른 언어, 받은 편지(한국어), 기기 언어 차례로 정합니다.
 - 인물의 움직임은 `art.js`의 `ACT`(팔 동작, 몸짓)와 `style.css`의 '카드 속 움직임'에서 정합니다.
 - 성경 본문은 개역한글판입니다. 웨스트민스터 표준문서는 요지를 풀어 쓴 것이며 공식 번역문이 아닙니다.
+- 안드로이드 앱: `node mobile/android/build.mjs`가 `mobile/web.mjs`로 화면 파일을 모아 `mobile/android/dist`에 APK를 만들고, 사이트에서 내려받는 `download/VerseCards2027-android.apk`에 복사합니다. 화면을 고치면 `mobile/version.json`의 버전을 올려 다시 만든 뒤 배포하세요. 서명 열쇠 `mobile/android/secrets/`는 GitHub에도 사이트에도 올리지 않으며, 잃어버리면 설치된 앱을 업데이트할 수 없습니다.
 - 배포: 이 폴더에서 `vercel deploy --prod --yes` (Vercel 프로젝트 `happynewyear2027`, 주소 https://happynewyear2027.4laws.life). GitHub에 올려도 저절로 배포되지는 않습니다.

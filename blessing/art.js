@@ -137,8 +137,15 @@ const art = (() => {
   };
   const open = (a = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340" preserveAspectRatio="xMidYMid slice" ${a}>`;
   const draw = id => { const [bg, b, o, f = ''] = A[id]; return open('aria-hidden="true"') + r(0, 0, 300, 340, bg) + c(150, 96, 150, '#fff', 'opacity=".05"') + c(150, 96, 104, '#fff', 'opacity=".05"') + b + g('translate(0 6)', who({ ...o, arm: ACT[id][0], mv: ACT[id][1] })) + f + '</svg>'; };
-  // 뒷면: 타지 않는 떨기나무(출애굽기 3장)
-  draw.back = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 330" aria-hidden="true">${r(0, 0, 200, 330, '#f8efd8', 14) + r(8, 8, 184, 314, 'var(--deep,#12403f)', 9) + r(14, 14, 172, 302, 'none', 6, `stroke="${G}" stroke-width="1.5"`) + l('M100 26Q170 90 170 165T100 304Q30 240 30 165T100 26Z', G, 1.5) + c(100, 165, 56, '#000', 'opacity=".22"') + c(100, 165, 56, 'none', `stroke="${G}" stroke-width="2"`) + ray(100, 165, 60, 68, 32, G, 1.5) + l('M100 204V160M100 184L78 160M100 178L122 154', G, 5) + flame(78, 168, .62) + flame(122, 164, .62) + flame(100, 170, .95) + star(34, 38, 10, G) + star(166, 38, 10, G) + star(34, 292, 10, G) + star(166, 292, 10, G) + star(100, 66, 9, L) + star(100, 264, 9, L)}</svg>`;
+  // 카드 뒷면: 언약의 무지개(창세기 9장)
+  const arcs = (cx, cy, R, t, ...s) => s.map((q, i) => l(`M${cx - R + i * t} ${cy}a${R - i * t} ${R - i * t} 0 0 1 ${2 * (R - i * t)} 0`, q, t + .5, 'style="stroke-linecap:butt"')).join('');
+  const IV = '#fff6ea', DK = 'var(--boxd,#8f2408)';
+  // 옆모습의 꼬마 양 (상자 그림)
+  const side = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, l('M-20 24v24M-6 26v24M16 26v24M28 22v26', '#1d0d07', 7), c(-18, 6, 20, IV), c(4, -4, 24, IV), c(26, 6, 21, IV), c(4, 14, 22, IV), e(-36, -10, 14, 18, '#1d0d07', 'transform="rotate(14 -36 -10)"'), e(-19, -18, 11, 5, '#1d0d07', 'transform="rotate(28 -19 -18)"'), c(-34, -25, 9, IV), c(-41, -12, 2, '#fff'));
+  draw.back = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 330" aria-hidden="true">${r(0, 0, 200, 330, 'var(--box,#ff5a2b)', 14)}${arcs(100, 190, 72, 11, IV, DK, IV, DK)}${r(1.5, 1.5, 197, 327, 'none', 13, `stroke="${IV}" stroke-width="3"`)}</svg>`;
+  // 첫 화면의 상자: 앞면과 뒷면 (340×492)
+  draw.lid = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 492" aria-hidden="true">${c(170, 207, 116, '#ffd9a8')}${p('M0 276Q85 236 170 266T340 261V492H0Z', DK)}${side(177, 226, 1.79)}</svg>`;
+  draw.base = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 492" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${arcs(170, 276, 127, 19, IV, DK, IV, DK)}</svg>`;
   // 심부름하는 꼬마 양. 표정은 svg의 data-eye(open·happy·wink)와 data-m(0 미소, 1 벌린 입, 2 활짝)로 바꾼다
   draw.lamb = m => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" aria-hidden="true" class="lamb" data-eye="${m ? 'happy' : 'open'}" data-m="${m ? 2 : 0}">${k('lb', c(82, 214, 50, '#efe6d6') + c(218, 214, 50, '#efe6d6') + e(150, 232, 94, 56, '#fbf6ec'))
     + k('lh', k('el', e(62, 112, 36, 17, '#d9a88c', 'transform="rotate(24 62 112)"') + e(64, 114, 24, 9, '#f0c4ae', 'transform="rotate(24 64 114)"')) + k('er', e(238, 112, 36, 17, '#d9a88c', 'transform="rotate(-24 238 112)"') + e(236, 114, 24, 9, '#f0c4ae', 'transform="rotate(-24 236 114)"'))

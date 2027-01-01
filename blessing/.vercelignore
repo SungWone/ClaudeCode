@@ -2,3 +2,5 @@ README.md
 check.py
 .env*
 .gitignore
+mobile
+.DS_Store

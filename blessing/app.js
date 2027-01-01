@@ -16,7 +16,7 @@
     CARDS: Object.fromEntries(CARDS.map(c => [c.id, c])), LETTERS: Object.entries(LETTERS), WISHES: Object.entries(WISHES), LOOKS: LOOKS.map(o => o.n), COINS: ['은혜', '평강', '소망', '사랑', '기쁨', '감사'],
     PAGE: Object.fromEntries([...document.querySelectorAll('[data-t]')].map(q => [q.dataset.t, q.innerHTML])),
     UI: {
-      fromPh: '예: Moshua 집사', toPh: '예: 김집사님', lamb: '꼬마 양 쓰다듬기', prev: '이전 편지', fore: '다음 편지',
+      left: '상자를 왼쪽으로 돌리기', right: '상자를 오른쪽으로 돌리기', fromPh: '예: Moshua 집사', toPh: '예: 김집사님', lamb: '꼬마 양 쓰다듬기', prev: '이전 편지', fore: '다음 편지',
       tap: '화면을 누르면 불꽃이 터져요', party: '새해 복 많이 받으세요!', intro: ['새해', '복 많이', '받으세요!'],
       musicOn: '음악 켬', musicOff: '음악 끔', soundOn: '소리 켬', soundOff: '소리 끔', hear: '말씀 듣기', stop: '그만 듣기',
       ot: '구약', nt: '신약', bible: '개역한글',
@@ -44,11 +44,11 @@
   };
   const lines = o => [...L.LETTERS[o.rel][1][o.n], L.WISHES[o.wish][1]];
   const sheet = (to, body, sign) => `<p>${esc(to)}</p>` + body.map(t => `<p>${esc(t)}</p>`).join('') + `<div class="gap"></div><p>${link(sign)}</p>`;
-  // 분위기 12가지 (looks.js)
-  let look = load('word-look', 0); if (!LOOKS[look]) look = 0;
+  // 분위기 13가지 (looks.js). 고르지 않았으면 마지막의 '새해 등불'
+  let look = load('word-look', LOOKS.length - 1); if (!LOOKS[look]) look = LOOKS.length - 1;
   const dress = i => {
     look = i; const o = LOOKS[i], s = document.body.style;
-    Object.entries({ deep: o.deep, awn: o.awn, awn2: o.mid, cream: o.bg, gold: o.gold, s0: o.sky[0], s1: o.sky[1] }).forEach(([k, v]) => s.setProperty('--' + k, v));
+    s.setProperty('--box', o.box);
     sky.look(o); const r = $('look-' + i); if (r) r.checked = true;
   };
   let mail, sign;
@@ -59,7 +59,9 @@
     $('mail').innerHTML = mail ? sheet(U.dear(mail.to), lines(mail), sign) : sheet(U.dear(), L.HELLO, L.FROM);
   };
 
-  const face = c => `<div><div class="no"><span>${c.t == 'o' ? U.ot : U.nt}</span><span>${CARDS.indexOf(c) + 1}</span><span>${YEAR}</span></div><div class="pic">${art(c.id)}</div><h3>${tr(c).n}</h3><p class="k">${tr(c).k}</p><blockquote>${tr(c).v}</blockquote><cite>${tr(c).r}</cite><p class="pen">${link(sign)}</p></div>`;
+  // 카드: 앞면은 그림·이름·말씀·구절·보낸 사람, 뒷면은 무지개와 보낸 사람. 축복의 글은 카드 옆(#word)에 있다
+  const long = c => { const n = tr(c).v.length / (lang == 'en' ? 1.9 : 1); return n > 52 ? 'long' : n > 34 ? 'mid' : ''; };
+  const face = c => `<div class="turner"><div class="front"><div class="pic">${art(c.id)}</div><div class="cap"><h3>${tr(c).n}</h3><p>${tr(c).k}</p><blockquote class="${long(c)}">${tr(c).v}</blockquote><cite>${tr(c).r}</cite><p class="pen">${link(sign)}</p></div></div><div class="rear" aria-hidden="true">${art.base()}<p class="pen">${esc(sign)}</p><p class="no"><span>${c.t == 'o' ? U.ot : U.nt}</span><span>${CARDS.indexOf(c) + 1} / ${CARDS.length}</span><span>${YEAR}</span></p></div></div>`;
   // 꼬마 양: 더빙한 글과 말풍선이 같아야 합니다. 글(KO.LINES, en.js의 LINES)을 바꾸면 voice/의 녹음도 다시 만드세요.
   const looks = (el, eye, m) => el.querySelectorAll('.lamb').forEach(q => { q.dataset.eye = eye; q.dataset.m = m; });
   let mouth = 0;
@@ -125,40 +127,41 @@
   const picture = async o => {
     const c = { ...o, ...tr(o) };
     const W = 1080, H = 1740, cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d');
-    await Promise.all([['700 50px "Gowun Batang"', c.v + c.n + c.r + c.k], ['60px "Nanum Pen Script"', sign]].map(([f, t]) => document.fonts.load(f, t).catch(() => { })));
+    const F = '"Hanken Grotesk","Gothic A1",sans-serif', box = LOOKS[look].box;
+    await Promise.all([['700 50px "Gothic A1"', c.v + c.n + c.r + c.k], ['700 50px "Hanken Grotesk"', 'Aa'], ['500 50px "Gothic A1"', c.k + c.r], ['60px "Nanum Pen Script"', sign]].map(([f, t]) => document.fonts.load(f, t).catch(() => { })));
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(c.id)); await img.decode();
-    const box = (a, b, w, h, q) => { x.beginPath(); x.roundRect(a, b, w, h, q); };
-    x.fillStyle = LOOKS[look].deep; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#f8efd8'; box(40, 40, W - 80, H - 80, 48); x.fill();
-    x.strokeStyle = '#c9982f'; x.lineWidth = 5; box(62, 62, W - 124, H - 124, 34); x.stroke();
-    x.save(); box(120, 150, 840, 900, 22); x.clip(); x.drawImage(img, 0, 9, 300, 321.43, 120, 150, 840, 900); x.restore();
-    x.strokeStyle = '#b98a2c'; x.lineWidth = 9; box(120, 150, 840, 900, 22); x.stroke();
-    x.fillStyle = '#33240f'; x.textBaseline = 'middle'; x.font = '34px "Gowun Batang",serif';
-    x.textAlign = 'left'; x.fillText(c.t == 'o' ? U.ot : U.nt, 124, 110); x.textAlign = 'right'; x.fillText(YEAR, 956, 110); x.textAlign = 'center'; x.fillText(CARDS.indexOf(o) + 1, 540, 110);
-    x.font = '700 72px "Gowun Batang",serif'; x.fillText(c.n, 540, 1122);
-    x.font = '34px "Gowun Batang",serif'; x.fillStyle = '#74571f'; x.fillText(c.k, 540, 1184);
-    let s = 52, rows;
+    const light = x.createRadialGradient(540, 700, 0, 540, 700, 1250); light.addColorStop(0, '#33383a'); light.addColorStop(.5, '#1b1e1e'); light.addColorStop(1, '#111312');
+    x.fillStyle = light; x.fillRect(0, 0, W, H);
+    x.save(); x.beginPath(); x.roundRect(60, 60, 960, 960, 44); x.clip(); x.drawImage(img, 0, 20, 300, 300, 60, 60, 960, 960); x.restore();
+    const fit = (t, size, w, max) => { do x.font = `${w} ${size}px ${F}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#fff'; fit(c.n, 92, 700, 960); x.fillText(c.n, 60, 1138);
+    x.fillStyle = '#b9c0bd'; fit(c.k, 36, 500, 960); x.fillText(c.k, 62, 1196);
+    let s = 62, rows;
     for (; ; s -= 2) {
-      x.font = `700 ${s}px "Gowun Batang",serif`; rows = ['']; const max = 830;
-      for (const w of c.v.split(' ')) { const t = rows.at(-1) ? rows.at(-1) + ' ' + w : w; if (x.measureText(t).width > max) rows.push(w); else rows[rows.length - 1] = t; }
-      if (rows.length * s * 1.45 <= 300 || s < 30) break;
+      x.font = `700 ${s}px ${F}`; rows = [''];
+      for (const w of c.v.split(' ')) { const t = rows.at(-1) ? rows.at(-1) + ' ' + w : w; if (x.measureText(t).width > 960) rows.push(w); else rows[rows.length - 1] = t; }
+      if (rows.length * s * 1.28 <= 340 || s < 30) break;
     }
-    x.fillStyle = '#33240f'; const top = 1376 - (rows.length - 1) * s * .725; rows.forEach((t, i) => x.fillText(t, 540, top + i * s * 1.45));
-    x.fillStyle = '#a13a28'; x.font = '700 36px "Gowun Batang",serif'; x.fillText(`${c.r} (${U.bible})`, 540, 1565);
-    x.fillStyle = '#155452'; x.font = '58px "Nanum Pen Script",cursive'; x.fillText(sign, 540, 1630);
+    x.fillStyle = '#fff'; rows.forEach((t, i) => x.fillText(t, 60, 1262 + s * .8 + i * s * 1.28));
+    x.fillStyle = box; x.font = `700 38px ${F}`; x.fillText(`${c.r} (${U.bible})`, 60, 1672);
+    x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = '56px "Nanum Pen Script",cursive'; x.fillText(sign, 1020, 1674);
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
   };
   const words = o => { const c = tr(o); return `${c.n} · ${c.r}\n“${c.v}”\n\n${c.b}\n${sign}`; };
-  const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
+  // 안드로이드 앱(mobile/android)에서는 저장·나누기·복사를 휴대폰 기능으로 한다
+  const native = window.WordNative, b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  const copy = async t => { if (native) { native.copy(t); return true; } try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
   const guard = (id, f) => $(id).onclick = async () => { const b = $(id); if (b.disabled) return; b.disabled = true; try { await f(); } catch (e) { if (e?.name != 'AbortError') $('note').textContent = U.fail; } finally { b.disabled = false; } };
   guard('share', async () => {
     const file = new File([await picture(now)], U.file(tr(now).n), { type: 'image/png' }), data = { files: [file], text: words(now) };
+    if (native) { if (!native.share(await b64(file), file.name, data.text)) throw 0; return; }
     if (navigator.canShare?.(data)) try { await navigator.share(data); return; } catch (e) { if (e.name == 'AbortError') return; }
     $('note').textContent = await copy(words(now)) ? U.copied : U.noShare;
   });
   guard('save', async () => {
     const data = await picture(now), filename = U.file(tr(now).n);
-    if (window.claude?.use) { const d = await Promise.race([claude.use('downloads'), wait(4000)]); if (!d) throw 0; await d.save({ filename, data }); }
+    if (native) { if (!native.save(await b64(data), filename)) throw 0; }
+    else if (window.claude?.use) { const d = await Promise.race([claude.use('downloads'), wait(4000)]); if (!d) throw 0; await d.save({ filename, data }); }
     else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); }
     $('note').textContent = U.saved;
   });
@@ -179,6 +182,16 @@
 
   $('fan').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
   $('any').onclick = () => pick(rand(hand.length));
+  $('first').onclick = () => { if (busy) return; if ($('deal').hidden) deal('more', false); pick(rand(hand.length)); };
+  const flipCard = e => { if (!busy && !e.target.closest('a')) $('card').classList.toggle('over'); };
+  $('flip').onclick = flipCard; $('card').onclick = flipCard;
+  // 첫 화면의 상자: 단추로 반의반 바퀴씩, 끌면 손을 따라 돈다
+  let deg = -32, grab = null;
+  const spin = d => $('box').style.setProperty('--deg', (deg += d) + 'deg');
+  $('left').onclick = () => spin(-90); $('right').onclick = () => spin(90);
+  $('stage').onpointerdown = e => { grab = e.clientX; $('stage').setPointerCapture(e.pointerId); $('box').classList.add('held'); };
+  $('stage').onpointermove = e => { if (grab === null) return; spin((e.clientX - grab) * .5); grab = e.clientX; };
+  $('stage').onpointerup = $('stage').onpointercancel = () => { grab = null; $('box').classList.remove('held'); };
   $('mix').onclick = () => { snd.play('shuffle'); deal('mix'); };
   $('hear').onclick = () => { if (reading) return snd.hush(); if (!soundOn) flip(); hear(now); };
   $('next').onclick = () => { snd.play('shuffle'); deal('more'); $('hello').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
@@ -194,20 +207,20 @@
   const flip = () => { soundOn = !soundOn; keep('word-sound', soundOn); tell(); };
   $('music').onclick = () => { musicOn = !musicOn; keep('word-music', musicOn); tell(); };
   $('sound').onclick = () => { flip(); snd.play('tap'); }; tell();
-  $('looks').innerHTML = LOOKS.map((o, i) => `<label><input type="radio" name="look" id="look-${i}" value="${i}"><span><i style="background:linear-gradient(${o.sky[0]},${o.deep} 45%,${o.sky[1]})"><u style="background:${o.gold}"></u><s style="background:${o.awn}"></s><s style="background:${o.bg}"></s></i><b>${L.LOOKS[i]}</b></span></label>`).join('');
+  $('looks').innerHTML = LOOKS.map((o, i) => `<label><input type="radio" name="look" id="look-${i}" value="${i}"><span><i style="--box:${o.box}"></i><b>${L.LOOKS[i]}</b></span></label>`).join('');
   $('looks').onchange = e => { dress(+e.target.value); keep('word-look', look); $('made').hidden = true; sky.play(1.6, 1.5); };
   $('mood').onclick = () => $('moods').showModal();
   $('done').onclick = () => $('moods').close();
   $('moods').onclick = e => { if (e.target == $('moods')) $('moods').close(); };
   // 모든 단추의 효과음. 저마다 소리가 있는 단추는 뺀다
-  const own = '#sound,#lang button,.tap,#fan button,#any,#mix,#next,#lamb';
-  document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button') ? 'page' : 'tap')); }, true);
+  const own = '#sound,#lang button,.tap,#fan button,#any,#first,#mix,#next,#lamb';
+  document.addEventListener('click', e => { const ok = snd.wake(), b = e.target.closest('button,a'); ok.then(snd.music); if (b && !b.matches(own)) ok.then(() => snd.play(b.matches('#grid button,.turn button,#flip,#spin button') ? 'page' : 'tap')); }, true);
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });
   const page = document.querySelectorAll('header,main,footer');
   const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = U.tap; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
-  const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
+  const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; spin(360); if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
   // 첫 터치: 피날레와 새해 인사. 한 번 더 누르면 바로 들어간다
   let stage = 0;
   $('intro').onclick = async e => {
@@ -228,7 +241,8 @@
     document.querySelectorAll('[data-t]').forEach(q => q.innerHTML = L.PAGE[q.dataset.t]);
     document.querySelectorAll('#lang button').forEach(q => q.setAttribute('aria-pressed', q.dataset.l == l));
     $('from').placeholder = U.fromPh; $('to').placeholder = U.toPh;
-    for (const i of ['lamb', 'prev', 'fore']) $(i).setAttribute('aria-label', U[i]);
+    $('box').querySelector('.f1').innerHTML = `${art.lid()}<b>${L.PAGE.h1}</b>`; $('box').querySelector('.f2').innerHTML = `${art.base()}<b>${L.PAGE.h1}</b>`;
+    for (const i of ['lamb', 'prev', 'fore', 'left', 'right']) $(i).setAttribute('aria-label', U[i]);
     const s = document.querySelector('#intro strong'); let li = 0; s.setAttribute('aria-label', U.party);
     s.innerHTML = U.intro.map(t => `<span class="ln">${[...t].map(q => q == ' ' ? ' ' : `<span style="--n:${li++}">${q}</span>`).join('')}</span>`).join('');
     document.querySelector('.tap').textContent = stage ? U.party : U.tap;
