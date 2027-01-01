@@ -338,6 +338,7 @@ const EN = {
     albumT: 'My Verse Cards', big: 'A year to glorify God<br>and enjoy him forever', wsc: 'From the Westminster Shorter Catechism, Q. 1', laws: 'Four Spiritual Laws', drawer: 'My Father’s Drawer', apk: 'Get the Android app', credit: 'Concept &amp; Production: Moshua Choi',
     fine: 'These cards are not fortune-telling. They are a New Year’s greeting to help you meet God’s word and reflect on it. When a verse speaks to you, please read it in its setting in the Bible. Scripture quotations are from the World English Bible, which is in the public domain; many are part of a verse. The Westminster notes summarize the Confession of Faith and the Larger and Shorter Catechisms and are not the official text. Out of respect for Larger Catechism Q. 109, Jesus is not pictured, and the pictures of Bible figures are imaginary. The voices and music were made with AI. The cards you collect are saved only on this device.',
     giftS: 'Point a phone camera here and this verse card will open', giftGo: 'Send the link', close: 'Close',
+    out: 'No sound? Tap here to open in your browser',
     sign: 'With love, <a class="home" href="https://4laws.life" target="_blank" rel="noopener">4laws.life</a>',
   },
   // 안내 글과 그 밖의 자리(placeholder, aria-label)

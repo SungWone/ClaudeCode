@@ -250,6 +250,15 @@
   document.addEventListener('change', e => { if (e.target.type == 'radio') snd.play('soft'); });
   // 문서 안 이동은 주소(#)를 바꾸지 않아 받은 편지 링크가 그대로 남습니다.
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } });
+  // 메신저 안 브라우저라면 휴대폰의 브라우저로 여는 길을 보여 준다. 받은 편지(#)도 그대로 넘어간다
+  const outside = () => {
+    const ua = navigator.userAgent, u = location.href; if (native) return '';
+    if (/KAKAOTALK/i.test(ua)) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);
+    if (/\bLine\//i.test(ua)) { const q = new URL(u); q.searchParams.set('openExternalBrowser', '1'); return q.href; }
+    if (/Android/.test(ua) && /; wv\)|FBAN|FBAV|Instagram|NAVER\(|DaumApps/.test(ua)) return `intent://${u.replace(/^https?:\/\//, '')}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+    return '';
+  };
+  document.querySelectorAll('.out').forEach(q => { const to = outside(); q.hidden = !to; if (to) { q.href = to; q.addEventListener('click', () => { q.href = outside(); snd.hush(); }, true); } });
   const page = document.querySelectorAll('header,main,footer');
   const intro = () => { const v = $('intro'); stage = 0; v.classList.remove('party'); document.querySelector('.tap').textContent = U.tap; page.forEach(q => q.inert = true); v.hidden = false; v.classList.remove('off'); document.body.classList.add('lock'); scrollTo(0, 0); sky.play(600, 1.7); document.querySelector('.tap').focus({ preventScroll: true }); };
   const enter = async () => { sky.stop(); page.forEach(q => q.inert = false); $('intro').classList.add('off'); document.body.classList.remove('lock'); await wait(calm ? 0 : 600); $('intro').hidden = true; spin(360); if (gift) { const c = gift.c; await wait(calm ? 0 : 500); if (!round.includes(c.id)) round.push(c.id); return bring(c); } if (!$('deal').hidden) say(got.length ? 'more' : 'pick'); };
